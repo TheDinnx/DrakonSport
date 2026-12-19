@@ -1,5 +1,75 @@
 [
   {
+    "version": "1.3.0",
+    "date": "2026-12-19",
+    "entries": [
+      {
+        "type": "feat",
+        "scope": "news",
+        "text": "show a picture with every story and open the article on tap",
+        "ar": "صورة لكل خبر وفتح الخبر عند الضغط",
+        "hash": "437503e",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "lineups",
+        "text": "draw each lineup on a pitch with player photos and open the full profile on tap",
+        "ar": "عرض التشكيلة على ملعب بصور اللاعبين وفتح كل معلوماته عند الضغط",
+        "hash": "b3a772e",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "players",
+        "text": "replace the tables tab with player search and full player profiles with photos",
+        "ar": "استبدال تبويب الجداول ببحث اللاعبين مع ملف كامل وصور لكل لاعب",
+        "hash": "924e2b0",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "media",
+        "text": "serve player photos up to 4K, country flags and safe remote news images",
+        "ar": "صور اللاعبين بدقة تصل إلى 4K وأعلام الدول وصور الأخبار من أي مصدر آمن",
+        "hash": "4e3c3e3",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "effects",
+        "text": "keep the particle count stable when the phone toolbar resizes the page",
+        "ar": "تثبيت عدد الجزيئات وعدم إعادة توليدها عند تحرك شريط الهاتف",
+        "hash": "3e1f751",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "clock",
+        "text": "real 12-hour time with AM and PM that follows the setting",
+        "ar": "وقت ١٢ ساعة حقيقي مع ص و م حسب الإعداد",
+        "hash": "0b354e2",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "layout",
+        "text": "keep the bottom bar at the bottom on phones and show the header again",
+        "ar": "إرجاع البار السفلي للأسفل بالهواتف وإظهار الهيدر",
+        "hash": "162c5e8",
+        "breaking": false
+      },
+      {
+        "type": "refactor",
+        "scope": "scripts",
+        "text": "keep the tooling folder inside src instead of the project root",
+        "ar": "نقل مجلد scripts إلى داخل src بدل الجذر",
+        "hash": "64dc43b",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.2.1",
     "date": "2026-12-19",
     "entries": [

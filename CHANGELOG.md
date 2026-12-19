@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.3.0 (2026-12-19)
+
+### Added
+
+- **news:** show a picture with every story and open the article on tap (437503e)
+- **lineups:** draw each lineup on a pitch with player photos and open the full profile on tap (b3a772e)
+- **players:** replace the tables tab with player search and full player profiles with photos (924e2b0)
+- **media:** serve player photos up to 4K, country flags and safe remote news images (4e3c3e3)
+
+### Fixed
+
+- **effects:** keep the particle count stable when the phone toolbar resizes the page (3e1f751)
+- **clock:** real 12-hour time with AM and PM that follows the setting (0b354e2)
+- **layout:** keep the bottom bar at the bottom on phones and show the header again (162c5e8)
+
+### Changed
+
+- **scripts:** keep the tooling folder inside src instead of the project root (64dc43b)
+
 ## 1.2.1 (2026-12-19)
 
 ### Fixed
