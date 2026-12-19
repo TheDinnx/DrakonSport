@@ -1,5 +1,107 @@
 [
   {
+    "version": "1.2.0",
+    "date": "2026-12-19",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "server",
+        "text": "create tables and the session secret on first request",
+        "ar": "إنشاء الجداول وسر الجلسات تلقائياً عند أول طلب",
+        "hash": "f023576",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "layout",
+        "text": "keep the header below the phone notch and shrink the sign in button",
+        "ar": "إبقاء الشريط العلوي تحت النوتش وتصغير زر الدخول",
+        "hash": "f8d9b26",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "effects",
+        "text": "seasonal snow, rain, confetti, leaves and fireflies",
+        "ar": "مؤثرات موسمية: ثلج ومطر وقصاصات وأوراق ويراعات",
+        "hash": "503417c",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "scores",
+        "text": "collapsible date bar, larger match cards, league crests and a live pulse",
+        "ar": "شريط تاريخ قابل للطي وبطاقات مباريات أكبر مع شعارات الدوريات ونبض للمباريات المباشرة",
+        "hash": "b13be9e",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "account",
+        "text": "GitHub and Google buttons on the sign in page",
+        "ar": "أزرار GitHub وGoogle في صفحة الدخول",
+        "hash": "420266c",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "motion",
+        "text": "page transitions, animated backgrounds and new themes",
+        "ar": "انتقالات بين الصفحات وخلفيات متحركة وثيمات جديدة",
+        "hash": "edf2e4b",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "db",
+        "text": "track the sign up method and the last sign in",
+        "ar": "تتبع طريقة التسجيل وآخر دخول",
+        "hash": "bbda768",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "deploy",
+        "text": "build without a database variable and publish as dsp",
+        "ar": "بناء بدون متغير قاعدة البيانات والنشر باسم dsp",
+        "hash": "9c1fcd0",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "auth",
+        "text": "sign in and sign up with GitHub and Google",
+        "ar": "تسجيل الدخول والتسجيل عبر GitHub وGoogle",
+        "hash": "ff74e71",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "mail",
+        "text": "keep sign up working when the email service fails",
+        "ar": "استمرار التسجيل حتى عند تعطل خدمة البريد",
+        "hash": "e73b7a2",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "admin",
+        "text": "users list with sign up method, counts and removal",
+        "ar": "قائمة المستخدمين مع طريقة التسجيل والإحصائيات والحذف",
+        "hash": "461ea0d",
+        "breaking": false
+      },
+      {
+        "type": "refactor",
+        "scope": "scripts",
+        "text": "move the tooling into scripts, add key setup and a doctor, never rewrite history",
+        "ar": "نقل الأدوات إلى مجلد scripts مع إعداد المفاتيح وفاحص الحالة وبدون إعادة كتابة السجل",
+        "hash": "01ca85c",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.1.0",
     "date": "2026-12-19",
     "entries": [

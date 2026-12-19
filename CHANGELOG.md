@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.2.0 (2026-12-19)
+
+### Added
+
+- **effects:** seasonal snow, rain, confetti, leaves and fireflies (503417c)
+- **scores:** collapsible date bar, larger match cards, league crests and a live pulse (b13be9e)
+- **account:** GitHub and Google buttons on the sign in page (420266c)
+- **motion:** page transitions, animated backgrounds and new themes (edf2e4b)
+- **db:** track the sign up method and the last sign in (bbda768)
+- **auth:** sign in and sign up with GitHub and Google (ff74e71)
+- **admin:** users list with sign up method, counts and removal (461ea0d)
+
+### Fixed
+
+- **server:** create tables and the session secret on first request (f023576)
+- **layout:** keep the header below the phone notch and shrink the sign in button (f8d9b26)
+- **deploy:** build without a database variable and publish as dsp (9c1fcd0)
+- **mail:** keep sign up working when the email service fails (e73b7a2)
+
+### Changed
+
+- **scripts:** move the tooling into scripts, add key setup and a doctor, never rewrite history (01ca85c)
+
 ## 1.1.0 (2026-12-19)
 
 ### Added
