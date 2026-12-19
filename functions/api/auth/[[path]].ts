@@ -1,0 +1,186 @@
+import type { Env } from '../../core/env';
+import { parseLang } from '../../core/env';
+import { clientIp, EMAIL, readJson, reply, sameOrigin, text } from '../../core/http';
+import { sendCode, type Purpose } from '../../core/mail';
+import {
+  allow,
+  checkPassword,
+  codeHash,
+  hashPassword,
+  makeCode,
+  randomHex,
+  same,
+} from '../../core/security';
+import { clearAdminCookie, closeAdminSession, currentAdmin } from '../../core/admin-session';
+import { clearCookie, closeSession, currentUser, openSession } from '../../core/user-session';
+
+const CODE_TTL = 600;
+const MAX_TRIES = 5;
+
+const fail = (status: number, code: string): Response => reply({ error: code }, status);
+
+async function issueCode(env: Env, email: string, purpose: Purpose, lang: 'en' | 'ar') {
+  if (!(await allow(env, `code:${email}`, 5, 3600))) return 'throttled' as const;
+  const code = makeCode();
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare(
+    `INSERT OR REPLACE INTO codes (email, purpose, hash, expires, tries) VALUES (?, ?, ?, ?, 0)`,
+  )
+    .bind(email, purpose, await codeHash(env, email, purpose, code), now + CODE_TTL)
+    .run();
+  return (await sendCode(env, email, code, purpose, lang)) ? ('sent' as const) : ('mail' as const);
+}
+
+async function consumeCode(env: Env, email: string, purpose: Purpose, code: string) {
+  const now = Math.floor(Date.now() / 1000);
+  const row = await env.DB.prepare(
+    'SELECT hash, expires, tries FROM codes WHERE email = ? AND purpose = ?',
+  )
+    .bind(email, purpose)
+    .first<{ hash: string; expires: number; tries: number }>();
+  if (!row || row.expires < now || row.tries >= MAX_TRIES) return false;
+  const ok = same(row.hash, await codeHash(env, email, purpose, code));
+  if (!ok) {
+    await env.DB.prepare('UPDATE codes SET tries = tries + 1 WHERE email = ? AND purpose = ?')
+      .bind(email, purpose)
+      .run();
+    return false;
+  }
+  await env.DB.prepare('DELETE FROM codes WHERE email = ? AND purpose = ?')
+    .bind(email, purpose)
+    .run();
+  return true;
+}
+
+const validPassword = (value: string): boolean => value.length >= 8 && value.length <= 128;
+
+const outcome = (state: 'sent' | 'mail' | 'throttled'): Response =>
+  state === 'sent'
+    ? reply({ ok: true })
+    : state === 'throttled'
+      ? fail(429, 'too_many')
+      : fail(502, 'mail_failed');
+
+async function handle(request: Request, env: Env, action: string): Promise<Response> {
+  if (action === 'me' && request.method === 'GET') {
+    const [user, admin] = await Promise.all([
+      currentUser(env, request),
+      currentAdmin(env, request),
+    ]);
+    return reply({ user, admin });
+  }
+  if (request.method !== 'POST') return fail(405, 'method');
+  if (!sameOrigin(request)) return fail(403, 'origin');
+  const body = await readJson(request);
+  if (!body) return fail(400, 'bad_request');
+
+  const ip = clientIp(request);
+  if (!(await allow(env, `ip:${ip}:auth`, 40, 600))) return fail(429, 'too_many');
+
+  const email = text(body.email, 254).toLowerCase();
+  const lang = parseLang(text(body.lang, 4));
+
+  if (action === 'logout') {
+    await closeSession(env, request);
+    await closeAdminSession(env, request);
+    return reply({ ok: true }, 200, { 'Set-Cookie': [clearCookie(), clearAdminCookie()] });
+  }
+
+  if (!EMAIL.test(email)) return fail(400, 'bad_email');
+
+  if (action === 'signup') {
+    const name = text(body.name, 60);
+    const password = text(body.password, 200);
+    if (!name) return fail(400, 'bad_name');
+    if (!validPassword(password)) return fail(400, 'weak_password');
+    const existing = await env.DB.prepare('SELECT id, verified FROM users WHERE email = ?')
+      .bind(email)
+      .first<{ id: string; verified: number }>();
+    if (existing?.verified) return fail(409, 'exists');
+    const hash = await hashPassword(password);
+    if (existing) {
+      await env.DB.prepare('UPDATE users SET name = ?, pass = ? WHERE id = ?')
+        .bind(name, hash, existing.id)
+        .run();
+    } else {
+      await env.DB.prepare(
+        'INSERT INTO users (id, email, name, pass, verified, created) VALUES (?, ?, ?, ?, 0, ?)',
+      )
+        .bind(randomHex(12), email, name, hash, Math.floor(Date.now() / 1000))
+        .run();
+    }
+    return outcome(await issueCode(env, email, 'verify', lang));
+  }
+
+  if (action === 'resend') {
+    const row = await env.DB.prepare('SELECT verified FROM users WHERE email = ?')
+      .bind(email)
+      .first<{ verified: number }>();
+    if (!row || row.verified) return reply({ ok: true });
+    return outcome(await issueCode(env, email, 'verify', lang));
+  }
+
+  if (action === 'verify') {
+    const code = text(body.code, 6);
+    if (!/^\d{6}$/.test(code)) return fail(400, 'bad_code');
+    if (!(await consumeCode(env, email, 'verify', code))) return fail(400, 'wrong_code');
+    const user = await env.DB.prepare('SELECT id FROM users WHERE email = ?')
+      .bind(email)
+      .first<{ id: string }>();
+    if (!user) return fail(400, 'wrong_code');
+    await env.DB.prepare('UPDATE users SET verified = 1 WHERE id = ?').bind(user.id).run();
+    return reply({ ok: true }, 200, { 'Set-Cookie': await openSession(env, user.id) });
+  }
+
+  if (action === 'login') {
+    const password = text(body.password, 200);
+    if (!(await allow(env, `login:${email}`, 8, 900))) return fail(429, 'too_many');
+    const row = await env.DB.prepare('SELECT id, pass, verified FROM users WHERE email = ?')
+      .bind(email)
+      .first<{ id: string; pass: string; verified: number }>();
+    const valid = row ? await checkPassword(password, row.pass) : false;
+    if (!row || !valid) return fail(401, 'invalid');
+    if (!row.verified) {
+      const state = await issueCode(env, email, 'verify', lang);
+      return state === 'sent' ? reply({ needsVerify: true }) : outcome(state);
+    }
+    return reply({ ok: true }, 200, { 'Set-Cookie': await openSession(env, row.id) });
+  }
+
+  if (action === 'forgot') {
+    const row = await env.DB.prepare('SELECT id FROM users WHERE email = ?')
+      .bind(email)
+      .first<{ id: string }>();
+    if (!row) return reply({ ok: true });
+    return outcome(await issueCode(env, email, 'reset', lang));
+  }
+
+  if (action === 'reset') {
+    const code = text(body.code, 6);
+    const password = text(body.password, 200);
+    if (!/^\d{6}$/.test(code)) return fail(400, 'bad_code');
+    if (!validPassword(password)) return fail(400, 'weak_password');
+    if (!(await consumeCode(env, email, 'reset', code))) return fail(400, 'wrong_code');
+    const row = await env.DB.prepare('SELECT id FROM users WHERE email = ?')
+      .bind(email)
+      .first<{ id: string }>();
+    if (!row) return fail(400, 'wrong_code');
+    await env.DB.prepare('UPDATE users SET pass = ?, verified = 1 WHERE id = ?')
+      .bind(await hashPassword(password), row.id)
+      .run();
+    await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(row.id).run();
+    return reply({ ok: true }, 200, { 'Set-Cookie': await openSession(env, row.id) });
+  }
+
+  return fail(404, 'not_found');
+}
+
+export const onRequest: PagesFunction<Env> = async ({ request, env, params }) => {
+  const raw = params.path;
+  const action = String(Array.isArray(raw) ? raw[0] : raw || '');
+  try {
+    return await handle(request, env, action);
+  } catch {
+    return fail(500, 'internal');
+  }
+};
