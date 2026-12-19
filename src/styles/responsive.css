@@ -112,26 +112,20 @@
   .split-view {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
   }
 
   .index {
     flex-direction: row;
     overflow-x: auto;
-    border: 0;
-    border-block-end: 1px solid var(--line);
+    overflow-y: hidden;
   }
 
   .index a,
   .index-item {
     flex: none;
-    border-block-end: 0;
-    border-inline-start: 0;
-    border-block-end: 3px solid transparent;
     white-space: nowrap;
-  }
-
-  .index [aria-current='true'] {
-    border-block-end-color: var(--accent);
   }
 
   .standings {

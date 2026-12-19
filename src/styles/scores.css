@@ -382,10 +382,15 @@ html[dir='rtl'] .match[data-live='true'] {
   display: block;
   object-fit: contain;
   flex: none;
+  max-width: none;
 }
 
 .crest-blank {
   display: grid;
+  flex: none;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  line-height: 1;
   place-items: center;
   background: var(--ink-3);
   border-radius: 50%;
