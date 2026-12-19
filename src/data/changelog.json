@@ -1,19 +1,5 @@
 [
   {
-    "version": "1.1.1",
-    "date": "2026-12-19",
-    "entries": [
-      {
-        "type": "fix",
-        "scope": "changelog",
-        "text": "keep each entry on one flowing line on narrow screens",
-        "ar": "سطر التحديث يتدفق بشكل طبيعي على الشاشات الصغيرة",
-        "hash": "fe110de",
-        "breaking": false
-      }
-    ]
-  },
-  {
     "version": "1.1.0",
     "date": "2026-12-19",
     "entries": [

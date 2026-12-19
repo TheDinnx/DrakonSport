@@ -1,11 +1,5 @@
 # Changelog
 
-## 1.1.1 (2026-12-19)
-
-### Fixed
-
-- **changelog:** keep each entry on one flowing line on narrow screens (fe110de)
-
 ## 1.1.0 (2026-12-19)
 
 ### Added
