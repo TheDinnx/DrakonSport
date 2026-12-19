@@ -157,3 +157,61 @@ a.btn {
   gap: 8px;
   text-decoration: none;
 }
+
+.oauth {
+  display: grid;
+  gap: 10px;
+}
+
+.oauth-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.oauth-or {
+  margin: 4px 0 0;
+  text-align: center;
+}
+
+.admin-tabs {
+  margin-bottom: 18px;
+}
+
+.users {
+  display: grid;
+  gap: 16px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.stat {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--ink-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.stat strong {
+  font-size: 24px;
+}
+
+.stat span {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.users-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}

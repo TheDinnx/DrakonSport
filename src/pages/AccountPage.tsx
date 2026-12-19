@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react';
+import { GithubMark, GoogleMark } from '../components/Icon';
 import { useApp } from '../i18n';
 import { post, useAuth } from '../lib/auth';
-import { go } from '../lib/router';
+import { go, useRoute } from '../lib/router';
 
 type Mode = 'signin' | 'signup' | 'verify' | 'forgot' | 'reset';
 
 export function AccountPage() {
   const { t, lang } = useApp();
   const { user, admin, refresh, signOut } = useAuth();
+  const route = useRoute();
   const [mode, setMode] = useState<Mode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -70,7 +72,7 @@ export function AccountPage() {
     if (mode === 'signin') {
       run('/api/auth/login', { password }, (d) => (d.needsVerify ? setMode('verify') : finish()));
     } else if (mode === 'signup') {
-      run('/api/auth/signup', { password, name }, () => setMode('verify'));
+      run('/api/auth/signup', { password, name }, (d) => (d.verified ? finish() : setMode('verify')));
     } else if (mode === 'verify') {
       run('/api/auth/verify', { code }, finish);
     } else if (mode === 'forgot') {
@@ -95,6 +97,8 @@ export function AccountPage() {
           : t.auth.resetTitle;
 
   const needsCode = mode === 'verify' || mode === 'reset';
+  const oauthNotes = t.auth.oauth as Record<string, string>;
+  const shownError = error || (route.name === 'account' ? oauthNotes[route.param] || '' : '');
 
   return (
     <div className="auth">
@@ -106,14 +110,28 @@ export function AccountPage() {
           </p>
         ) : null}
         {mode === 'forgot' ? <p className="muted">{t.auth.resetBody}</p> : null}
-        {error ? (
+        {shownError ? (
           <div className="notice" data-tone="error" role="alert">
-            {error}
+            {shownError}
           </div>
         ) : null}
         {info ? (
           <div className="notice" data-tone="ok" role="status">
             {info}
+          </div>
+        ) : null}
+
+        {mode === 'signin' || mode === 'signup' ? (
+          <div className="oauth">
+            <a className="btn btn-wide oauth-btn" href="/api/auth/github?mode=user">
+              <GithubMark />
+              <span>{t.auth.withGithub}</span>
+            </a>
+            <a className="btn btn-wide oauth-btn" href="/api/auth/google">
+              <GoogleMark />
+              <span>{t.auth.withGoogle}</span>
+            </a>
+            <p className="muted oauth-or">{t.auth.or}</p>
           </div>
         ) : null}
 

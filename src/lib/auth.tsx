@@ -29,7 +29,7 @@ interface Context {
 
 const AuthContext = createContext<Context | null>(null);
 
-export async function post<T = { ok?: boolean; needsVerify?: boolean }>(
+export async function post<T = { ok?: boolean; needsVerify?: boolean; verified?: boolean }>(
   path: string,
   body: Record<string, unknown>,
 ): Promise<{ status: number; data: T & { error?: string } }> {
