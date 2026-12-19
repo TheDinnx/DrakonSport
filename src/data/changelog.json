@@ -1,0 +1,181 @@
+[
+  {
+    "version": "1.1.1",
+    "date": "2026-12-19",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "changelog",
+        "text": "keep each entry on one flowing line on narrow screens",
+        "ar": "سطر التحديث يتدفق بشكل طبيعي على الشاشات الصغيرة",
+        "hash": "fe110de",
+        "breaking": false
+      }
+    ]
+  },
+  {
+    "version": "1.1.0",
+    "date": "2026-12-19",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "rtl",
+        "text": "keep match minutes and clocks left to right in Arabic",
+        "ar": "دقائق المباراة والوقت ما ينعكسون بالعربي",
+        "hash": "8c9ee42",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "dev",
+        "text": "use the database binding from wrangler.toml so local sign-in works",
+        "ar": "إصلاح قاعدة البيانات المحلية حتى يشتغل تسجيل الدخول أثناء التجربة",
+        "hash": "2630be5",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "icon",
+        "text": "add a new app icon with install manifest and touch icons",
+        "ar": "أيقونة جديدة للتطبيق مع ملف التثبيت وأيقونات الأجهزة",
+        "hash": "ec094b9",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "settings",
+        "text": "show the developer next to the version",
+        "ar": "الإعدادات تعرض اسم المطوّر MX مع رابط حسابه",
+        "hash": "de13a1a",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "theme",
+        "text": "add switchable themes and a custom accent color without green",
+        "ar": "ثيمات ألوان تتغير من الإعدادات مع لون تمييز مخصص وبدون أخضر",
+        "hash": "4986fb9",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "tabs",
+        "text": "mark the selected tab with a tinted pill instead of an underline",
+        "ar": "التبويب المحدد يظهر بخلفية ملوّنة بدل الخط الصغير تحته",
+        "hash": "92a0123",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "match",
+        "text": "tint the match header with each crest color and show a kickoff countdown",
+        "ar": "خلفية رأس المباراة تأخذ لون شعار كل فريق مع عدّاد لموعد الانطلاق وصورة المدرب بالتشكيلة",
+        "hash": "b0da33a",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "lineups",
+        "text": "read the coach id so the coach photo can load",
+        "ar": "قراءة رقم المدرب حتى تظهر صورته بالتشكيلة",
+        "hash": "4db01f5",
+        "breaking": false
+      },
+      {
+        "type": "style",
+        "scope": "match",
+        "text": "mark home and away events with different accent colors",
+        "ar": "أحداث المباراة تتميز بلون للمضيف ولون للضيف",
+        "hash": "9e9cfec",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "tables",
+        "text": "fit the standings on phones by hiding extra columns",
+        "ar": "جدول الترتيب يظهر كامل على الموبايل بدون سحب جانبي",
+        "hash": "55b20ee",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "news",
+        "text": "use a single column for stories that have no image",
+        "ar": "الأخبار بدون صورة ما تنضغط على الموبايل بعد",
+        "hash": "ad48bf9",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "settings",
+        "text": "show the installed version and link to the changelog",
+        "ar": "الإعدادات تعرض رقم الإصدار مع رابط لسجل التحديثات",
+        "hash": "0dac9ab",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "changelog",
+        "text": "add a What is new page in English and Arabic",
+        "ar": "صفحة سجل التحديثات بالعربي والإنجليزي",
+        "hash": "0057e73",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "version",
+        "text": "expose the app version from package.json to the interface",
+        "ar": "رقم الإصدار يُقرأ من package.json ويظهر داخل الموقع",
+        "hash": "8143b0a",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "changelog",
+        "text": "add the changelog data file",
+        "ar": "ملف بيانات سجل التحديثات",
+        "hash": "e415f2c",
+        "breaking": false
+      },
+      {
+        "type": "style",
+        "scope": "api",
+        "text": "wrap the long state update line",
+        "ar": "تنسيق سطر طويل في ملف الاتصال بالسيرفر",
+        "hash": "01da27e",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "state",
+        "text": "explain when the data service is not configured instead of a generic error",
+        "ar": "رسالة واضحة إذا خدمة البيانات غير مفعّلة بدل رسالة الخطأ العامة",
+        "hash": "6750cd7",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "settings",
+        "text": "move the language switch out of the top bar",
+        "ar": "تبديل اللغة صار من الإعدادات فقط، واللغة الافتراضية تتبع لغة الجهاز",
+        "hash": "68f009e",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "theme",
+        "text": "replace orange and black with a violet and sky palette",
+        "ar": "ألوان جديدة بدل البرتقالي والأسود: بنفسجي وأزرق سماوي",
+        "hash": "eaa0bff",
+        "breaking": false
+      },
+      {
+        "type": "refactor",
+        "scope": "styles",
+        "text": "split the stylesheet into per-area files",
+        "hash": "81896d5",
+        "breaking": false
+      }
+    ]
+  }
+]
