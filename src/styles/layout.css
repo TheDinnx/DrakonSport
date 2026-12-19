@@ -73,3 +73,8 @@
   min-height: 0;
   overflow: hidden;
 }
+
+.top .btn {
+  padding: 7px 14px;
+  font-size: 14px;
+}

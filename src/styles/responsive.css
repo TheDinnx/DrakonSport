@@ -19,7 +19,9 @@
 
 @media (max-width: 719px) {
   .app {
-    grid-template-rows: var(--header) minmax(0, 1fr) calc(var(--nav) + env(safe-area-inset-bottom));
+    grid-template-rows:
+      calc(var(--header) + env(safe-area-inset-top)) minmax(0, 1fr)
+      calc(var(--nav) + env(safe-area-inset-bottom));
   }
 
   .top {
