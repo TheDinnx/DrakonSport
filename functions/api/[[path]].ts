@@ -4,7 +4,14 @@ import { leagueMap, shapeFixture, shapeMatch, shapeNews, shapeTable } from '../c
 import { githubConfigured } from '../core/admin-session';
 import { mailStatus } from '../core/mail';
 import { googleConfigured } from '../core/oauth';
-import { configured, pull, pullMedia, pullRawMedia, UpstreamError } from '../core/provider';
+import {
+  configured,
+  pull,
+  pullMedia,
+  pullRawMedia,
+  pullTable,
+  UpstreamError,
+} from '../core/provider';
 
 const FEATURED =
   '645,7,9,649,10,11,332,5452,13,7181,15,17,595,20,596,23,472,25,28,35,37,613,6822,103,5096,5930,6316,5421,624,6196,6071,568,570,7674,572,573';
@@ -128,7 +135,7 @@ async function route(request: Request, env: Env, segments: string[]): Promise<Re
   if (name === 'table' && segments[2]) {
     const comp = segments[2];
     if (!/^\d{1,9}$/.test(comp)) return fail(400, 'bad_id');
-    const data = await pull(env, 'Data/Competitions/Tables/', lang, { competitions: comp });
+    const data = await pullTable(env, lang, comp);
     return json({ rows: shapeTable(data) }, 300);
   }
 

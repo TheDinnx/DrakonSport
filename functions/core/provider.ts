@@ -17,9 +17,18 @@ export async function pull<T = any>(
   path: string,
   lang: Lang,
   extra: Record<string, string> = {},
+  lean = false,
 ): Promise<T> {
   const base = origin(env.DATA_ORIGIN);
-  const query = baseQuery(env, lang);
+  const full = baseQuery(env, lang);
+  const query = lean
+    ? new URLSearchParams({
+        AppVersion: '1482',
+        AppType: '2',
+        lang: full.get('lang') || '1',
+        tz: full.get('tz') || '18',
+      })
+    : full;
   for (const [key, value] of Object.entries(extra)) query.set(key, value);
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -52,6 +61,33 @@ const MEDIA_KINDS: Record<string, string> = {
   player: 'Athletes',
   venue: 'Venues',
 };
+
+export async function pullTable<T = any>(env: Env, lang: Lang, comp: string): Promise<T> {
+  const plans: Array<[Lang, boolean]> = [
+    [lang, false],
+    [lang, true],
+    ['ar', true],
+  ];
+  let failure: unknown = null;
+  let empty: T | null = null;
+  for (const [tongue, lean] of plans) {
+    try {
+      const data = await pull<any>(
+        env,
+        'Data/Competitions/Tables/',
+        tongue,
+        { competitions: comp },
+        lean,
+      );
+      if ((data?.Tables || []).some((table: any) => table?.TableRows?.length)) return data as T;
+      empty = data as T;
+    } catch (error) {
+      failure = error;
+    }
+  }
+  if (empty) return empty;
+  throw failure instanceof Error ? failure : new UpstreamError(0);
+}
 
 export async function pullMedia(
   env: Env,

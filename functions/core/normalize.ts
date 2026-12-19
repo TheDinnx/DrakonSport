@@ -175,7 +175,8 @@ export function shapeMatch(payload: any, env: Env) {
 }
 
 export function shapeTable(data: any) {
-  const rows: any[] = data?.Tables?.[0]?.TableRows || [];
+  const filled = (data?.Tables || []).find((table: any) => table?.TableRows?.length);
+  const rows: any[] = filled?.TableRows || [];
   return rows
     .map((row) => ({
       rank: row.Position || 0,
