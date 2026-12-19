@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (2026-12-19)
+
+### Fixed
+
+- **match:** give the match header room under the top bar on desktop (b94523e)
+
 ## 1.3.0 (2026-12-19)
 
 ### Added
