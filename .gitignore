@@ -5,5 +5,5 @@ dist/
 .env*
 *.log
 .DS_Store
-tools/
+PRIVATE-NOTES.md
 package-lock.json
