@@ -147,16 +147,29 @@ export function Effects() {
     let frame = 0;
     let last = performance.now();
 
-    const resize = () => {
+    let pending = 0;
+
+    const fit = (nextW: number, nextH: number) => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
+      w = nextW;
+      h = nextH;
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       const total = countFor(kind, w);
-      items = Array.from({ length: total }, () => spawn(kind, w, h, true));
+      if (items.length > total) items.length = total;
+      while (items.length < total) items.push(spawn(kind, w, h, true));
+    };
+
+    const resize = () => {
+      window.clearTimeout(pending);
+      pending = window.setTimeout(() => {
+        const nextW = window.innerWidth;
+        const nextH = window.innerHeight;
+        if (w && Math.abs(nextW - w) < 24 && Math.abs(nextH - h) < 220) return;
+        fit(nextW, nextH);
+      }, 200);
     };
 
     const draw = (p: Particle, time: number) => {
@@ -240,11 +253,12 @@ export function Effects() {
       }
     };
 
-    resize();
+    fit(window.innerWidth, window.innerHeight);
     frame = requestAnimationFrame(tick);
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', visibility);
     return () => {
+      window.clearTimeout(pending);
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', visibility);
