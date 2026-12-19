@@ -1,8 +1,8 @@
-name = "drakonsport"
+name = "dsp"
 pages_build_output_dir = "dist"
 compatibility_date = "2025-01-01"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "DrakonSport"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "504952cb-0cf4-447a-a931-2e822e3cb951"
