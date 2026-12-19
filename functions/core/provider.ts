@@ -60,6 +60,7 @@ const MEDIA_KINDS: Record<string, string> = {
   league: 'Competitions',
   player: 'Athletes',
   venue: 'Venues',
+  country: 'Countries',
 };
 
 export async function pullTable<T = any>(env: Env, lang: Lang, comp: string): Promise<T> {
@@ -98,27 +99,84 @@ export async function pullMedia(
   const folder = MEDIA_KINDS[kind];
   const base = origin(env.MEDIA_ORIGIN);
   if (!folder || !base || !/^\d{1,9}$/.test(id)) return null;
-  const px = Math.min(Math.max(size || 64, 24), 512);
-  return fetch(`${base}/image/upload/f_auto,w_${px},h_${px},q_auto,c_limit/v1/${folder}/${id}`, {
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  }).catch(() => null);
+  const ceiling = kind === 'player' ? 2160 : 512;
+  const px = Math.min(Math.max(size || 64, 24), ceiling);
+  const quality = px > 512 ? 'q_auto:best' : 'q_auto';
+  return fetch(
+    `${base}/image/upload/f_auto,w_${px},h_${px},${quality},c_limit/v1/${folder}/${id}`,
+    { signal: AbortSignal.timeout(TIMEOUT_MS) },
+  ).catch(() => null);
 }
+
+const PRIVATE_HOST =
+  /^(localhost|.*\.local|.*\.internal|\d{1,3}(\.\d{1,3}){3}|\[.*\])$/i;
+
+const safeRemote = (value: string): URL | null => {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:') return null;
+    if (url.username || url.password || PRIVATE_HOST.test(url.hostname)) return null;
+    if (url.href.length > 600) return null;
+    return url;
+  } catch {
+    return null;
+  }
+};
 
 export async function pullRawMedia(env: Env, encodedPath: string): Promise<Response | null> {
   const base = origin(env.MEDIA_ORIGIN);
-  if (!base) return null;
   try {
-    const path = atob(encodedPath.replace(/-/g, '+').replace(/_/g, '/'));
-    if (!path.startsWith('/') || path.includes('..') || path.length > 400) return null;
-    return await fetch(`${base}${path}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const decoded = atob(encodedPath.replace(/-/g, '+').replace(/_/g, '/'));
+    if (decoded.startsWith('https://')) {
+      const remote = safeRemote(decoded);
+      if (!remote) return null;
+      const response = await fetch(remote.href, {
+        headers: { Accept: 'image/avif,image/webp,image/png,image/jpeg', Referer: `${remote.origin}/` },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      const type = response.headers.get('Content-Type') || '';
+      return response.ok && type.startsWith('image/') ? response : null;
+    }
+    if (!base) return null;
+    if (!decoded.startsWith('/') || decoded.includes('..') || decoded.length > 400) return null;
+    return await fetch(`${base}${decoded}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   } catch {
     return null;
   }
 }
 
+const encodeToken = (value: string): string =>
+  btoa(value).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
 export const mediaToken = (env: Env, url: unknown): string | null => {
+  if (typeof url !== 'string' || !url) return null;
   const base = origin(env.MEDIA_ORIGIN);
-  if (typeof url !== 'string' || !base || !url.startsWith(`${base}/`)) return null;
-  const path = url.slice(base.length);
-  return btoa(path).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const value = url.trim();
+  if (base && value.startsWith(`${base}/`)) return encodeToken(value.slice(base.length));
+  if (base && value.startsWith('/') && !value.startsWith('//')) return encodeToken(value);
+  const full = value.startsWith('//') ? `https:${value}` : value.replace(/^http:\/\//i, 'https://');
+  return safeRemote(full) ? encodeToken(full) : null;
 };
+
+export async function pullFirst<T>(
+  env: Env,
+  lang: Lang,
+  plans: Array<[string, Record<string, string>]>,
+  accept: (data: any) => T | null,
+): Promise<T | null> {
+  try {
+    return await Promise.any(
+      plans.map(async ([path, extra]) => {
+        const data = await pull<any>(env, path, lang, extra);
+        const shaped = accept(data);
+        if (shaped === null) throw new Error('unusable');
+        return shaped;
+      }),
+    );
+  } catch {
+    return null;
+  }
+}
+
+export const aliases = (value: string, names: string[]): Record<string, string> =>
+  Object.fromEntries(names.map((name) => [name, value]));
