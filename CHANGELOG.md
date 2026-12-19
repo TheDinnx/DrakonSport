@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.1 (2026-12-19)
+
+### Fixed
+
+- **deploy:** publish the site as dspn so the address is dspn.pages.dev (ee39df9)
+- **layout:** rounded tables sidebar aligned with the header and a fixed stretched crest (840e124)
+- **effects:** smaller, softer snow with a few crisp flakes (6cba797)
+- **tables:** retry the league table with simpler requests and read the first filled table (183c0db)
+
 ## 1.2.0 (2026-12-19)
 
 ### Added

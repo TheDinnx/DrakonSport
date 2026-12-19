@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.2.1",
+    "date": "2026-12-19",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "deploy",
+        "text": "publish the site as dspn so the address is dspn.pages.dev",
+        "ar": "النشر باسم dspn ليصير عنوان الموقع dspn.pages.dev",
+        "hash": "ee39df9",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "layout",
+        "text": "rounded tables sidebar aligned with the header and a fixed stretched crest",
+        "ar": "قائمة جداول بحواف دائرية ومحاذية للشريط العلوي وإصلاح تمدد شعار الفريق الفارغ",
+        "hash": "840e124",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "effects",
+        "text": "smaller, softer snow with a few crisp flakes",
+        "ar": "ثلج أصغر وأنعم مع قلة من البلورات الواضحة",
+        "hash": "6cba797",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "tables",
+        "text": "retry the league table with simpler requests and read the first filled table",
+        "ar": "إصلاح الجداول بإعادة المحاولة بطلب أبسط وقراءة أول جدول فيه بيانات",
+        "hash": "183c0db",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.2.0",
     "date": "2026-12-19",
     "entries": [
