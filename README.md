@@ -1,13 +1,16 @@
 # Drakon Sport
 
-Live football scores, fixtures, match center, league tables, news and a channel player.
-Built on Cloudflare Pages, Pages Functions and D1. React, TypeScript and Bun.
+A live football hub in your pocket. Real-time scores, fixtures and standings, a match center with lineups and stats,
+news, and live channels. English and Arabic with full right-to-left layout, switchable and animated themes, page
+transitions and seasonal effects like snow. Built on Cloudflare Pages, Functions and D1 with React 19, TypeScript and Bun.
+
+Live: https://dsp.pages.dev
 
 ## Stack
 
 - **Frontend:** React 19, Vite, hand written CSS, English and Arabic with full RTL.
 - **Edge API:** Pages Functions. The browser never talks to the data provider; every request goes through `/api`.
-- **Accounts:** email and password, email codes, sessions in D1. No paid service required.
+- **Accounts:** email and password, or GitHub and Google sign in. Sessions live in D1. The database creates itself on the first request.
 - **Admin:** GitHub sign in only, locked to one GitHub account and one verified email.
 - **Channels:** managed from the admin panel, stored in D1, visible only to signed in users.
 - **Player:** hls.js tuned for live streams, capped to the player size, automatic recovery.
@@ -30,7 +33,7 @@ bun run deploy
 ### Secrets
 
 Set these in the Cloudflare dashboard (Pages project, Settings, Variables and Secrets) or with
-`bunx wrangler pages secret put NAME --project-name drakonsport`. None of them live in the repository.
+`bunx wrangler pages secret put NAME --project-name dsp`. None of them live in the repository.
 
 | Name                   | Purpose                                                |
 | ---------------------- | ------------------------------------------------------ |
@@ -119,3 +122,14 @@ Create a Pages project, not a Worker: Workers & Pages, Create, then "Looking to 
 - Settings, Builds, Variables and secrets: `D1_DATABASE_ID` with the id printed by `bun run go`.
 - Settings, Variables and secrets, Production, as Secret: `DATA_ORIGIN`, `MEDIA_ORIGIN`, `SESSION_PEPPER`, `UPSTREAM_UA`.
 - Open `/api/v1/health` on the deployed site to confirm the data, database and provider are reachable.
+
+## Commands
+
+```sh
+bun run keys      asks for the GitHub token, GitHub and Google sign in, and Brevo mail, explains each one, saves them on your computer
+bun run fix       commits with clear messages, makes a release and tag, pushes to GitHub, sets up the database and deploys
+bun run go        same, but Cloudflare builds from GitHub instead of deploying from your computer
+bun run doctor    shows what works on the live site and what is still missing
+```
+
+Nothing is ever rewritten on GitHub. Each run only adds new commits and a new tag.
