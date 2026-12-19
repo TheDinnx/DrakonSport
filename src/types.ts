@@ -1,0 +1,108 @@
+export type Lang = 'en' | 'ar';
+export type Status = 'live' | 'finished' | 'scheduled';
+
+export interface Side {
+  id: number;
+  name: string;
+  score: number | null;
+}
+
+export interface Fixture {
+  id: number;
+  leagueId: number;
+  league: string;
+  start: string | null;
+  status: Status;
+  clock: string;
+  home: Side;
+  away: Side;
+}
+
+export interface Feed {
+  day: string;
+  games: Fixture[];
+}
+
+export interface MatchEvent {
+  minute: string;
+  side: 'home' | 'away';
+  kind: 'goal' | 'yellow' | 'red' | 'other';
+  player: string;
+}
+
+export interface Member {
+  id: number;
+  name: string;
+  number: number | null;
+  role: 'gk' | 'df' | 'mf' | 'fw' | 'na';
+}
+
+export interface Lineup {
+  formation: string;
+  coach: string;
+  coachId: number;
+  starters: Member[];
+  bench: Member[];
+}
+
+export interface StatLine {
+  label: string;
+  home: string;
+  away: string;
+  homeShare: number;
+}
+
+export interface MatchDetail {
+  fixture: Fixture;
+  venue: { id: number; name: string; city: string; capacity: number } | null;
+  events: MatchEvent[];
+  lineups: { home: Lineup; away: Lineup } | null;
+  stats: StatLine[];
+  forecast: { home: number; draw: number; away: number } | null;
+}
+
+export interface TableRow {
+  rank: number;
+  teamId: number;
+  team: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goals: string;
+  diff: number;
+  points: number;
+}
+
+export interface NewsItem {
+  id: number;
+  title: string;
+  summary: string;
+  source: string;
+  published: string;
+  image: string | null;
+}
+
+export interface Channel {
+  id: string;
+  name: string;
+  logo?: string;
+  group?: string;
+}
+
+export type ChangeType = 'feat' | 'fix' | 'perf' | 'refactor' | 'style';
+
+export interface ChangeEntry {
+  type: ChangeType;
+  scope: string;
+  text: string;
+  ar?: string;
+  hash: string;
+  breaking?: boolean;
+}
+
+export interface Release {
+  version: string;
+  date: string;
+  entries: ChangeEntry[];
+}
