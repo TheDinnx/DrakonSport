@@ -1,7 +1,7 @@
 import type { Env } from '../../core/env';
 import { parseLang } from '../../core/env';
 import { clientIp, EMAIL, readJson, reply, sameOrigin, text } from '../../core/http';
-import { sendCode, type Purpose } from '../../core/mail';
+import { mailReady, sendCode, type Purpose } from '../../core/mail';
 import {
   allow,
   checkPassword,
@@ -51,6 +51,16 @@ async function consumeCode(env: Env, email: string, purpose: Purpose, code: stri
     .run();
   return true;
 }
+
+const userId = async (env: Env, email: string): Promise<string> =>
+  (
+    await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first<{ id: string }>()
+  )?.id || '';
+
+const approve = async (env: Env, id: string): Promise<Response> => {
+  await env.DB.prepare('UPDATE users SET verified = 1 WHERE id = ?').bind(id).run();
+  return reply({ ok: true, verified: true }, 200, { 'Set-Cookie': await openSession(env, id) });
+};
 
 const validPassword = (value: string): boolean => value.length >= 8 && value.length <= 128;
 
@@ -109,7 +119,10 @@ async function handle(request: Request, env: Env, action: string): Promise<Respo
         .bind(randomHex(12), email, name, hash, Math.floor(Date.now() / 1000))
         .run();
     }
-    return outcome(await issueCode(env, email, 'verify', lang));
+    const id = existing?.id || (await userId(env, email));
+    if (!mailReady(env)) return approve(env, id);
+    const state = await issueCode(env, email, 'verify', lang);
+    return state === 'mail' ? approve(env, id) : outcome(state);
   }
 
   if (action === 'resend') {
@@ -141,7 +154,9 @@ async function handle(request: Request, env: Env, action: string): Promise<Respo
     const valid = row ? await checkPassword(password, row.pass) : false;
     if (!row || !valid) return fail(401, 'invalid');
     if (!row.verified) {
+      if (!mailReady(env)) return approve(env, row.id);
       const state = await issueCode(env, email, 'verify', lang);
+      if (state === 'mail') return approve(env, row.id);
       return state === 'sent' ? reply({ needsVerify: true }) : outcome(state);
     }
     return reply({ ok: true }, 200, { 'Set-Cookie': await openSession(env, row.id) });
@@ -151,6 +166,7 @@ async function handle(request: Request, env: Env, action: string): Promise<Respo
     const row = await env.DB.prepare('SELECT id FROM users WHERE email = ?')
       .bind(email)
       .first<{ id: string }>();
+    if (!mailReady(env)) return fail(503, 'mail_unavailable');
     if (!row) return reply({ ok: true });
     return outcome(await issueCode(env, email, 'reset', lang));
   }

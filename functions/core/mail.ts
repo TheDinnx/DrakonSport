@@ -35,6 +35,32 @@ const page = (lang: Lang, lead: string, code: string): string => `<!doctype html
 <p style="margin:0;color:#7685b8;font-size:12px">10 min</p>
 </td></tr></table></body></html>`;
 
+export const mailReady = (env: Env): boolean =>
+  Boolean(env.BREVO_API_KEY && env.MAIL_FROM) || env.DEV_ECHO_CODE === '1';
+
+const record = async (env: Env, value: string): Promise<void> => {
+  try {
+    await env.DB.prepare('INSERT OR REPLACE INTO vault_meta (key, value) VALUES (?, ?)')
+      .bind('mail_status', value)
+      .run();
+  } catch {
+    return;
+  }
+};
+
+export async function mailStatus(env: Env): Promise<'unset' | 'untested' | 'ok' | 'failing'> {
+  if (!env.BREVO_API_KEY || !env.MAIL_FROM) return 'unset';
+  try {
+    const row = await env.DB.prepare('SELECT value FROM vault_meta WHERE key = ?')
+      .bind('mail_status')
+      .first<{ value: string }>();
+    if (!row) return 'untested';
+    return row.value === 'ok' ? 'ok' : 'failing';
+  } catch {
+    return 'untested';
+  }
+}
+
 export async function sendCode(
   env: Env,
   to: string,
@@ -50,20 +76,34 @@ export async function sendCode(
     return false;
   }
   const copy = COPY[lang][purpose];
-  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: {
-      'api-key': env.BREVO_API_KEY,
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify({
-      sender: { email: env.MAIL_FROM, name: env.MAIL_FROM_NAME || 'Drakon Sport' },
-      to: [{ email: to }],
-      subject: copy.subject,
-      htmlContent: page(lang, copy.lead, code),
-      textContent: `${copy.lead}: ${code}`,
-    }),
-  });
-  return response.ok;
+  try {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': env.BREVO_API_KEY,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { email: env.MAIL_FROM, name: env.MAIL_FROM_NAME || 'Drakon Sport' },
+        to: [{ email: to }],
+        subject: copy.subject,
+        htmlContent: page(lang, copy.lead, code),
+        textContent: `${copy.lead}: ${code}`,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (response.ok) {
+      await record(env, 'ok');
+      return true;
+    }
+    const detail = (await response.text().catch(() => '')).slice(0, 300);
+    console.log(`mail failed ${response.status}: ${detail}`);
+    await record(env, `fail:${response.status}`);
+    return false;
+  } catch (error) {
+    console.log(`mail failed: ${error instanceof Error ? error.message : 'network'}`);
+    await record(env, 'fail:network');
+    return false;
+  }
 }

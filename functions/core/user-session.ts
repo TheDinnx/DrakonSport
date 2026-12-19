@@ -26,6 +26,7 @@ export async function openSession(env: Env, userId: string): Promise<string> {
   const token = randomHex(32);
   const now = Math.floor(Date.now() / 1000);
   await env.DB.prepare('DELETE FROM sessions WHERE expires < ?').bind(now).run();
+  await env.DB.prepare('UPDATE users SET last_login = ? WHERE id = ?').bind(now, userId).run();
   await env.DB.prepare('INSERT INTO sessions (hash, user_id, expires) VALUES (?, ?, ?)')
     .bind(await hashToken(env, token), userId, now + MONTH)
     .run();
