@@ -28,7 +28,7 @@ const RULES: Rule[] = [
     ar: 'مقدمة أوضح وقائمة أوامر',
   },
   {
-    test: /^(scripts\/(go|ship|release|check|secrets|setup|doctor)\.ts|scripts\/lib\/|\.gitignore|PRIVATE-NOTES)/,
+    test: /^(src\/scripts\/|scripts\/(go|ship|release|check|secrets|setup|doctor)\.ts|scripts\/lib\/|\.gitignore|PRIVATE-NOTES)/,
     subject: 'refactor(scripts): move the tooling into scripts, add key setup and a doctor, never rewrite history',
     ar: 'نقل الأدوات إلى مجلد scripts مع إعداد المفاتيح وفاحص الحالة وبدون إعادة كتابة السجل',
   },

@@ -9,7 +9,7 @@ const OLD_NAME = process.env.GH_OLD_REPO || 'EmpireSport';
 const NAME = process.env.GH_REPO || 'DrakonSport';
 const DIST_NAME = process.env.GH_DIST_REPO || `${NAME}-Dist`;
 const TOKEN = process.env.GITHUB_TOKEN || '';
-const ROOT = join(import.meta.dirname, '..');
+const ROOT = join(import.meta.dirname, '..', '..');
 const args = process.argv.slice(2);
 const PUBLIC = args.includes('--public');
 const DRY = args.includes('--dry');
@@ -256,7 +256,7 @@ async function main(): Promise<void> {
   if (!DRY) ensureClean();
 
   if (SKIP_RELEASE) console.log('• release skipped');
-  else step('bun', ['run', 'scripts/release.ts', ...(DRY ? ['--dry'] : [])]);
+  else step('bun', ['run', 'src/scripts/release.ts', ...(DRY ? ['--dry'] : [])]);
 
   if (!DRY && !SKIP_RELEASE && !existsSync(join(ROOT, 'CHANGELOG.md'))) fail('release failed');
 

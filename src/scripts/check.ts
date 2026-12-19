@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadStore } from './lib/config.ts';
-import { baseQuery, type Env, type Lang } from '../functions/core/env.ts';
+import { baseQuery, type Env, type Lang } from '../../functions/core/env.ts';
 
-const ROOT = join(import.meta.dirname, '..');
+const ROOT = join(import.meta.dirname, '..', '..');
 const TIMEOUT = 15000;
 const FEATURED = '7,17,25,572,573';
 

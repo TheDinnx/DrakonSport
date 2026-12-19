@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 
-const ROOT = join(import.meta.dirname, '..', '..');
+const ROOT = join(import.meta.dirname, '..', '..', '..');
 const DIR = join(homedir(), '.drakonsport');
 const FILE = join(DIR, 'vars.json');
 const DEV = join(ROOT, '.dev.vars');

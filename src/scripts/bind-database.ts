@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ZERO_ID = '00000000-0000-0000-0000-000000000000';
-const file = join(import.meta.dirname, '..', 'wrangler.toml');
+const file = join(import.meta.dirname, '..', '..', 'wrangler.toml');
 const source = readFileSync(file, 'utf8');
 
 if (process.env.CF_PAGES && source.includes(ZERO_ID)) {

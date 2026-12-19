@@ -13,7 +13,7 @@ import {
   type Release,
 } from './lib/changelog.ts';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PACKAGE = join(ROOT, 'package.json');
 const DATA = join(ROOT, 'src/data/changelog.json');
 const MARKDOWN = join(ROOT, 'CHANGELOG.md');

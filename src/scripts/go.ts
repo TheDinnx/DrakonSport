@@ -6,7 +6,7 @@ import { commitInGroups } from './lib/commits.ts';
 import { ensureKeys, FIELDS, missing, type Store } from './lib/config.ts';
 import { removeStale } from './lib/stale.ts';
 
-const ROOT = join(import.meta.dirname, '..');
+const ROOT = join(import.meta.dirname, '..', '..');
 const TOML = join(ROOT, 'wrangler.toml');
 const PROJECT = process.env.CF_PROJECT || 'dspn';
 const DATABASE = process.env.CF_DATABASE || 'DrakonSport';
@@ -169,7 +169,7 @@ async function main(): Promise<void> {
   ensureNode();
   const removed = removeStale(ROOT);
   if (removed.length) console.log(`✔ stale files removed: ${removed.join(', ')}`);
-  run('bun', ['run', 'scripts/init-local.ts']);
+  run('bun', ['run', 'src/scripts/init-local.ts']);
 
   if (!flags.has('--skip-keys')) {
     title('keys');
@@ -182,7 +182,7 @@ async function main(): Promise<void> {
   if (!flags.has('--skip-check')) {
     title('data connections');
     try {
-      run('bun', ['run', 'scripts/check.ts']);
+      run('bun', ['run', 'src/scripts/check.ts']);
     } catch {
       console.log('! some connections failed, continuing');
     }
@@ -202,7 +202,7 @@ async function main(): Promise<void> {
 
   title('github and build');
   try {
-    run('bun', ['run', 'scripts/ship.ts', ...(flags.has('--public') ? ['--public'] : [])]);
+    run('bun', ['run', 'src/scripts/ship.ts', ...(flags.has('--public') ? ['--public'] : [])]);
   } catch {
     fail('ship failed, see the message above');
   }

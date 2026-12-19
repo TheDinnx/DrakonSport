@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ROOT = join(import.meta.dirname, '..');
+const ROOT = join(import.meta.dirname, '..', '..');
 const target = join(ROOT, '.dev.vars');
 const template = ['DATA_ORIGIN=', 'MEDIA_ORIGIN=', 'UPSTREAM_UA=', 'SESSION_PEPPER=', 'DEV_ECHO_CODE=1'].join('\n');
 
