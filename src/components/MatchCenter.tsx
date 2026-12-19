@@ -4,8 +4,9 @@ import { endpoint, useResource } from '../lib/resource';
 import { useCrestColor } from '../lib/color';
 import { countdown, formatLongDate, formatTime } from '../lib/format';
 import type { Lineup, MatchDetail, MatchEvent, Member } from '../types';
-import { Crest } from './Crest';
+import { Crest, Flag } from './Crest';
 import { Icon } from './Icon';
+import { PlayerSheet } from './PlayerProfile';
 import { Empty, Failed, Loading } from './StatusView';
 
 type Tab = 'overview' | 'lineups' | 'stats' | 'forecast';
@@ -18,6 +19,7 @@ interface Props {
 export function MatchCenter({ id, onClose }: Props) {
   const { lang, settings, t } = useApp();
   const [tab, setTab] = useState<Tab>('overview');
+  const [player, setPlayer] = useState<number | null>(null);
   const url = useMemo(() => endpoint(`v1/match/${id}`, lang), [id, lang]);
   const { data, loading, failed, status, reload } = useResource<MatchDetail>(url, {
     poll: 12000,
@@ -104,9 +106,10 @@ export function MatchCenter({ id, onClose }: Props) {
       body={
         <div className="mc-body" role="tabpanel">
           {tab === 'overview' ? <Overview data={data} /> : null}
-          {tab === 'lineups' ? <Lineups data={data} /> : null}
+          {tab === 'lineups' ? <Lineups data={data} onPlayer={setPlayer} /> : null}
           {tab === 'stats' ? <Stats data={data} /> : null}
           {tab === 'forecast' ? <Forecast data={data} /> : null}
+          {player ? <PlayerSheet id={player} onClose={() => setPlayer(null)} /> : null}
         </div>
       }
     />
@@ -192,15 +195,85 @@ function Overview({ data }: { data: MatchDetail }) {
   );
 }
 
-const ROLES: Member['role'][] = ['gk', 'df', 'mf', 'fw', 'na'];
+const FIELD_ROLES: Member['role'][] = ['df', 'mf', 'fw', 'na'];
 
-function Side({ lineup, name }: { lineup: Lineup; name: string }) {
+const pitchRows = (lineup: Lineup): Member[][] => {
+  const keepers = lineup.starters.filter((p) => p.role === 'gk');
+  const field = lineup.starters.filter((p) => p.role !== 'gk');
+  const shape = lineup.formation
+    .split('-')
+    .map((part) => Number(part))
+    .filter((count) => Number.isInteger(count) && count > 0);
+  const total = shape.reduce((sum, count) => sum + count, 0);
+  const rows: Member[][] = [];
+  if (keepers.length > 0) rows.push(keepers.slice(0, 1));
+  if (total === field.length && shape.length > 0) {
+    let cursor = 0;
+    for (const count of shape) {
+      rows.push(field.slice(cursor, cursor + count));
+      cursor += count;
+    }
+    return rows;
+  }
+  for (const role of FIELD_ROLES) {
+    const group = field.filter((p) => p.role === role);
+    if (group.length > 0) rows.push(group);
+  }
+  return rows;
+};
+
+const shortName = (name: string): string => {
+  const parts = name.trim().split(/\s+/);
+  return parts.length > 1 ? parts.slice(1).join(' ') : name;
+};
+
+function Spot({ player, onPlayer }: { player: Member; onPlayer: (id: number) => void }) {
+  return (
+    <button
+      type="button"
+      className="spot"
+      disabled={!player.id}
+      onClick={() => onPlayer(player.id)}
+    >
+      <span className="spot-photo">
+        <Crest kind="player" id={player.id} name={player.name} size={46} source={160} />
+        {player.country ? (
+          <span className="spot-flag">
+            <Flag id={player.country} size={16} />
+          </span>
+        ) : null}
+        {player.number !== null && player.number !== undefined ? (
+          <span className="spot-number" dir="ltr">
+            {player.number}
+          </span>
+        ) : null}
+      </span>
+      <span className="spot-name">{shortName(player.name)}</span>
+    </button>
+  );
+}
+
+function Side({
+  lineup,
+  name,
+  onPlayer,
+}: {
+  lineup: Lineup;
+  name: string;
+  onPlayer: (id: number) => void;
+}) {
   const { t } = useApp();
+  const rows = pitchRows(lineup);
   return (
     <div className="lineup-side">
       <h3>
         {name}
-        {lineup.formation ? <span className="muted"> {lineup.formation}</span> : null}
+        {lineup.formation ? (
+          <span className="muted" dir="ltr">
+            {' '}
+            {lineup.formation}
+          </span>
+        ) : null}
       </h3>
       {lineup.coach ? (
         <div className="coach">
@@ -211,47 +284,50 @@ function Side({ lineup, name }: { lineup: Lineup; name: string }) {
           </div>
         </div>
       ) : null}
-      {ROLES.map((role) => {
-        const group = lineup.starters.filter((p) => p.role === role);
-        if (group.length === 0) return null;
-        return (
-          <div key={role}>
-            <h4>{t.match[role]}</h4>
-            <ul className="roster">
-              {group.map((p, i) => (
-                <li key={`${p.id}-${i}`}>
-                  <span className="shirt">{p.number ?? ''}</span>
-                  <span>{p.name}</span>
-                </li>
+      {rows.length > 0 ? (
+        <div className="pitch">
+          <i className="pitch-box" data-end="near" />
+          <i className="pitch-box" data-end="far" />
+          {rows.map((row, index) => (
+            <div key={index} className="pitch-row">
+              {row.map((p, i) => (
+                <Spot key={`${p.id}-${i}`} player={p} onPlayer={onPlayer} />
               ))}
-            </ul>
-          </div>
-        );
-      })}
+            </div>
+          ))}
+        </div>
+      ) : null}
       {lineup.bench.length > 0 ? (
         <div>
           <h4>{t.match.bench}</h4>
-          <ul className="roster roster-bench">
+          <div className="bench-list">
             {lineup.bench.map((p, i) => (
-              <li key={`${p.id}-${i}`}>
+              <button
+                key={`${p.id}-${i}`}
+                type="button"
+                className="bench-row"
+                disabled={!p.id}
+                onClick={() => onPlayer(p.id)}
+              >
+                <Crest kind="player" id={p.id} name={p.name} size={34} source={120} />
                 <span className="shirt">{p.number ?? ''}</span>
                 <span>{p.name}</span>
-              </li>
+              </button>
             ))}
-          </ul>
+          </div>
         </div>
       ) : null}
     </div>
   );
 }
 
-function Lineups({ data }: { data: MatchDetail }) {
+function Lineups({ data, onPlayer }: { data: MatchDetail; onPlayer: (id: number) => void }) {
   const { t } = useApp();
   if (!data.lineups) return <Empty text={t.match.noLineups} />;
   return (
     <div className="lineups">
-      <Side lineup={data.lineups.home} name={data.fixture.home.name} />
-      <Side lineup={data.lineups.away} name={data.fixture.away.name} />
+      <Side lineup={data.lineups.home} name={data.fixture.home.name} onPlayer={onPlayer} />
+      <Side lineup={data.lineups.away} name={data.fixture.away.name} onPlayer={onPlayer} />
     </div>
   );
 }
