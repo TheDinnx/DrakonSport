@@ -7,9 +7,17 @@ import {
   openAdminSession,
   stateMatches,
 } from '../../../core/admin-session';
+import { clearModeCookie, readMode, userForEmail } from '../../../core/oauth';
 import { allow } from '../../../core/security';
+import { openSession } from '../../../core/user-session';
 
 const AGENT = 'DrakonSport-Admin';
+
+interface GithubEmail {
+  email: string;
+  verified: boolean;
+  primary?: boolean;
+}
 
 const getJson = async <T>(url: string, token: string): Promise<T | null> => {
   const response = await fetch(url, {
@@ -25,17 +33,21 @@ const getJson = async <T>(url: string, token: string): Promise<T | null> => {
 };
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
+  const mode = readMode(request);
   const done = (target: string, cookies: string[] = []) =>
-    redirect(target, [clearStateCookie(), ...cookies]);
+    redirect(target, [clearStateCookie(), clearModeCookie(), ...cookies]);
+  const fail = (code: string) => done(mode === 'user' ? `/#/account/${code}` : `/#/admin/${code}`);
   try {
-    if (!githubConfigured(env)) return done('/#/admin/not_configured');
+    if (!githubConfigured(env)) {
+      return fail(mode === 'user' ? 'github_not_configured' : 'not_configured');
+    }
     if (!(await allow(env, `ip:${clientIp(request)}:github-callback`, 20, 600))) {
-      return done('/#/admin/too_many');
+      return fail('too_many');
     }
     const url = new URL(request.url);
     const code = url.searchParams.get('code') || '';
     const state = url.searchParams.get('state') || '';
-    if (!code || !stateMatches(request, state)) return done('/#/admin/failed');
+    if (!code || !stateMatches(request, state)) return fail('failed');
 
     const exchange = await fetch('https://github.com/login/oauth/access_token', {
       method: 'POST',
@@ -54,21 +66,33 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     });
     const granted = (await exchange.json().catch(() => ({}))) as { access_token?: string };
     const token = granted.access_token || '';
-    if (!token) return done('/#/admin/failed');
+    if (!token) return fail('failed');
 
-    const profile = await getJson<{ login?: string }>('https://api.github.com/user', token);
-    const emails = await getJson<{ email: string; verified: boolean }[]>(
-      'https://api.github.com/user/emails',
+    const profile = await getJson<{ login?: string; name?: string | null }>(
+      'https://api.github.com/user',
       token,
     );
-    if (!profile?.login || !emails) return done('/#/admin/failed');
+    const emails = await getJson<GithubEmail[]>('https://api.github.com/user/emails', token);
+    if (!profile?.login || !emails) return fail('failed');
+
+    if (mode === 'user') {
+      const verified = emails.filter((item) => item.verified);
+      const chosen = verified.find((item) => item.primary) || verified[0];
+      if (!chosen) return fail('no_email');
+      const id = await userForEmail(
+        env,
+        chosen.email.toLowerCase(),
+        profile.name || profile.login,
+        'github',
+      );
+      return done('/#/scores', [await openSession(env, id)]);
+    }
 
     const email = matchesAdmin(env, { login: profile.login, emails });
-    if (!email) return done('/#/admin/denied');
-
+    if (!email) return fail('denied');
     const cookie = await openAdminSession(env, { login: profile.login, email });
     return done('/#/admin', [cookie]);
   } catch {
-    return done('/#/admin/failed');
+    return fail('failed');
   }
 };

@@ -9,6 +9,8 @@ export interface Env {
   SESSION_PEPPER: string;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
   ADMIN_GITHUB_LOGIN?: string;
   ADMIN_GITHUB_EMAIL?: string;
   DEV_PASSPHRASE?: string;
