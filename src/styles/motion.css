@@ -1,0 +1,275 @@
+@property --hue {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 200;
+}
+
+html[data-theme='emerald'] {
+  --ink-0: #041812;
+  --ink-1: #07261d;
+  --ink-2: #0c352a;
+  --ink-3: #12483a;
+  --line: #17503f;
+  --line-2: #247259;
+  --text: #eafff5;
+  --text-2: #98d4bb;
+  --text-3: #66a68b;
+  --accent: #2be28a;
+  --accent-strong: #7dfab9;
+  --accent-ink: #03201a;
+  --spark: #ffd23f;
+}
+
+html[data-theme='sunset'] {
+  --ink-0: #1a0a14;
+  --ink-1: #2b1020;
+  --ink-2: #3b162b;
+  --ink-3: #4f2038;
+  --line: #5a2742;
+  --line-2: #7d3a5c;
+  --text: #fff1ea;
+  --text-2: #e0b3b0;
+  --text-3: #b08588;
+  --accent: #ff8a3d;
+  --accent-strong: #ffb27a;
+  --accent-ink: #2a1100;
+  --spark: #ff3d81;
+}
+
+html[data-theme='violet'] {
+  --ink-0: #0f0a28;
+  --ink-1: #1a1040;
+  --ink-2: #251856;
+  --ink-3: #33226f;
+  --line: #3a2a7a;
+  --line-2: #55409f;
+  --text: #f3efff;
+  --text-2: #bfb2ea;
+  --text-3: #8e82c0;
+  --accent: #a98bff;
+  --accent-strong: #c9b6ff;
+  --accent-ink: #160b3a;
+  --spark: #35e0c2;
+}
+
+html[data-theme='chroma'] {
+  --accent: hsl(var(--hue) 92% 62%);
+  --accent-strong: hsl(var(--hue) 100% 78%);
+  --accent-ink: #04122a;
+  --spark: hsl(calc(var(--hue) + 150) 92% 66%);
+  animation: chroma 48s steps(240) infinite;
+}
+
+@keyframes chroma {
+  to {
+    --hue: 560;
+  }
+}
+
+.app > .top,
+.app > .main {
+  position: relative;
+  z-index: 1;
+}
+
+.top {
+  background: color-mix(in srgb, var(--ink-1) 84%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdrop[data-style='floodlight']::before,
+.backdrop[data-style='floodlight']::after {
+  content: '';
+  position: absolute;
+  top: -12%;
+  width: 62vmax;
+  height: 130%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 30%, transparent),
+    transparent 72%
+  );
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  filter: blur(26px);
+  opacity: 0.55;
+  transform-origin: 50% 0;
+}
+
+.backdrop[data-style='floodlight']::before {
+  inset-inline-start: -8%;
+  animation: sweep-a 16s ease-in-out infinite alternate;
+}
+
+.backdrop[data-style='floodlight']::after {
+  inset-inline-end: -8%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--spark) 26%, transparent),
+    transparent 72%
+  );
+  animation: sweep-b 19s ease-in-out infinite alternate;
+}
+
+@keyframes sweep-a {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes sweep-b {
+  from {
+    transform: rotate(14deg);
+  }
+  to {
+    transform: rotate(-10deg);
+  }
+}
+
+.backdrop[data-style='aurora'] {
+  background:
+    radial-gradient(
+      42vmax 30vmax at 18% 22%,
+      color-mix(in srgb, var(--accent) 30%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      36vmax 28vmax at 82% 28%,
+      color-mix(in srgb, var(--spark) 24%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      46vmax 30vmax at 50% 95%,
+      color-mix(in srgb, var(--accent) 20%, transparent),
+      transparent 70%
+    );
+  background-size: 150% 150%;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 70%;
+  }
+}
+
+.backdrop[data-style='pitch'] {
+  background:
+    radial-gradient(
+      circle at 50% 58%,
+      transparent 0 12vmin,
+      color-mix(in srgb, var(--accent) 22%, transparent) 12vmin calc(12vmin + 2px),
+      transparent calc(12vmin + 3px)
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 1px),
+      color-mix(in srgb, var(--accent) 18%, transparent) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    );
+  animation: breathe 10s ease-in-out infinite alternate;
+}
+
+.backdrop[data-style='pitch']::before {
+  content: '';
+  position: absolute;
+  inset: 0 -20vw;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 7%, transparent) 0 9vw,
+    transparent 9vw 18vw
+  );
+  animation: mow 48s linear infinite;
+}
+
+@keyframes mow {
+  to {
+    transform: translateX(18vw);
+  }
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.route {
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-fill-mode: backwards;
+}
+
+.route[data-dir='1'] {
+  --from: 40px;
+}
+
+.route[data-dir='-1'] {
+  --from: -40px;
+}
+
+html[dir='rtl'] .route[data-dir='1'] {
+  --from: -40px;
+}
+
+html[dir='rtl'] .route[data-dir='-1'] {
+  --from: 40px;
+}
+
+.route[data-motion='slide'] {
+  animation-name: route-slide;
+}
+
+.route[data-motion='fade'] {
+  animation-name: route-fade;
+}
+
+.route[data-motion='zoom'] {
+  animation-name: route-zoom;
+}
+
+@keyframes route-slide {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+
+@keyframes route-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes route-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .backdrop::before,
+  .backdrop::after,
+  .route,
+  html[data-theme='chroma'] {
+    animation: none;
+  }
+}

@@ -1,4 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { Backdrop } from '../components/Backdrop';
+import { Effects } from '../components/Effects';
 import { Icon, Mark } from '../components/Icon';
 import { useApp } from '../i18n';
 import { useAuth } from '../lib/auth';
@@ -13,11 +15,19 @@ import { TablesPage } from '../pages/TablesPage';
 import { WatchPage } from '../pages/WatchPage';
 
 const TABS: RouteName[] = ['scores', 'tables', 'news', 'watch', 'settings'];
+const ORDER: RouteName[] = [...TABS, 'account', 'admin', 'changelog'];
 
 export default function App() {
   const route = useRoute();
-  const { t } = useApp();
+  const { t, settings } = useApp();
   const { user } = useAuth();
+
+  const last = useRef<RouteName>(route.name);
+  const direction = useRef(1);
+  if (last.current !== route.name) {
+    direction.current = ORDER.indexOf(route.name) >= ORDER.indexOf(last.current) ? 1 : -1;
+    last.current = route.name;
+  }
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -25,6 +35,8 @@ export default function App() {
 
   return (
     <div className="app">
+      <Backdrop />
+      <Effects />
       <header className="top">
         <a className="brand" href={href('scores')}>
           <Mark />
@@ -47,7 +59,12 @@ export default function App() {
           <span>{user ? user.name.split(' ')[0] : t.auth.signIn}</span>
         </a>
       </header>
-      <main className="main">
+      <main
+        key={route.name}
+        className="main route"
+        data-motion={settings.motion}
+        data-dir={direction.current}
+      >
         {route.name === 'scores' ? <ScoresPage selected={route.param} /> : null}
         {route.name === 'tables' ? <TablesPage selected={route.param} /> : null}
         {route.name === 'news' ? <NewsPage /> : null}

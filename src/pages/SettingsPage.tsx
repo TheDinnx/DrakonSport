@@ -1,5 +1,7 @@
 import { useApp } from '../i18n';
 import { href } from '../lib/router';
+import { EFFECTS } from '../lib/season';
+import { BACKDROPS, MOTIONS } from '../lib/storage';
 import { THEMES } from '../lib/themes';
 import { VERSION } from '../lib/version';
 import type { Settings as SettingsShape } from '../lib/storage';
@@ -105,7 +107,10 @@ export function SettingsPage() {
               <span
                 className="swatch-dot"
                 style={{
-                  background: `linear-gradient(135deg, ${theme.accent} 0 50%, ${theme.second} 50% 100%)`,
+                  background:
+                    theme.id === 'chroma'
+                      ? 'conic-gradient(#35c9ff, #8a6bff, #ff4f87, #ffc83d, #35e0a1, #35c9ff)'
+                      : `linear-gradient(135deg, ${theme.accent} 0 50%, ${theme.second} 50% 100%)`,
                 }}
               />
               {t.themes[theme.id]}
@@ -133,6 +138,60 @@ export function SettingsPage() {
             </button>
           ) : null}
         </div>
+      </div>
+      <div className="setting">
+        <div>
+          <h2>{t.settings.motion}</h2>
+          <p className="muted">{t.settings.motionHint}</p>
+        </div>
+        <select
+          className="select"
+          aria-label={t.settings.motion}
+          value={settings.motion}
+          onChange={(event) => patch({ motion: event.target.value as SettingsShape['motion'] })}
+        >
+          {MOTIONS.map((id) => (
+            <option key={id} value={id}>
+              {t.motions[id]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="setting">
+        <div>
+          <h2>{t.settings.backdrop}</h2>
+          <p className="muted">{t.settings.backdropHint}</p>
+        </div>
+        <select
+          className="select"
+          aria-label={t.settings.backdrop}
+          value={settings.backdrop}
+          onChange={(event) => patch({ backdrop: event.target.value as SettingsShape['backdrop'] })}
+        >
+          {BACKDROPS.map((id) => (
+            <option key={id} value={id}>
+              {t.backdrops[id]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="setting">
+        <div>
+          <h2>{t.settings.effects}</h2>
+          <p className="muted">{t.settings.effectsHint}</p>
+        </div>
+        <select
+          className="select"
+          aria-label={t.settings.effects}
+          value={settings.effect}
+          onChange={(event) => patch({ effect: event.target.value as SettingsShape['effect'] })}
+        >
+          {EFFECTS.map((id) => (
+            <option key={id} value={id}>
+              {t.effects[id]}
+            </option>
+          ))}
+        </select>
       </div>
       <div className="setting">
         <div>

@@ -1,4 +1,13 @@
-export type ThemeId = 'drakon' | 'ocean' | 'rose' | 'gold' | 'frost';
+export type ThemeId =
+  | 'drakon'
+  | 'ocean'
+  | 'rose'
+  | 'gold'
+  | 'frost'
+  | 'emerald'
+  | 'sunset'
+  | 'violet'
+  | 'chroma';
 
 export interface ThemeInfo {
   id: ThemeId;
@@ -13,6 +22,10 @@ export const THEMES: ThemeInfo[] = [
   { id: 'rose', base: '#27102f', accent: '#ff6fb5', second: '#8ab4ff' },
   { id: 'gold', base: '#111a44', accent: '#ffc83d', second: '#4fc3ff' },
   { id: 'frost', base: '#ffffff', accent: '#1f6bff', second: '#e0215f' },
+  { id: 'emerald', base: '#07261d', accent: '#2be28a', second: '#ffd23f' },
+  { id: 'sunset', base: '#2b1020', accent: '#ff8a3d', second: '#ff3d81' },
+  { id: 'violet', base: '#1a1040', accent: '#a98bff', second: '#35e0c2' },
+  { id: 'chroma', base: '#0e1530', accent: '#35c9ff', second: '#ff4f87' },
 ];
 
 export const isTheme = (value: unknown): value is ThemeId =>
