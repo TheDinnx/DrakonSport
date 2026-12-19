@@ -11,10 +11,10 @@ import { ChangelogPage } from '../pages/ChangelogPage';
 import { AdminPage } from '../pages/AdminPage';
 import { ScoresPage } from '../pages/ScoresPage';
 import { SettingsPage } from '../pages/SettingsPage';
-import { TablesPage } from '../pages/TablesPage';
+import { PlayersPage } from '../pages/PlayersPage';
 import { WatchPage } from '../pages/WatchPage';
 
-const TABS: RouteName[] = ['scores', 'tables', 'news', 'watch', 'settings'];
+const TABS: RouteName[] = ['scores', 'players', 'news', 'watch', 'settings'];
 const ORDER: RouteName[] = [...TABS, 'account', 'admin', 'changelog'];
 
 export default function App() {
@@ -66,7 +66,7 @@ export default function App() {
         data-dir={direction.current}
       >
         {route.name === 'scores' ? <ScoresPage selected={route.param} /> : null}
-        {route.name === 'tables' ? <TablesPage selected={route.param} /> : null}
+        {route.name === 'players' ? <PlayersPage selected={route.param} /> : null}
         {route.name === 'news' ? <NewsPage /> : null}
         {route.name === 'watch' ? <WatchPage /> : null}
         {route.name === 'settings' ? <SettingsPage /> : null}

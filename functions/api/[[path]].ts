@@ -1,12 +1,22 @@
 import type { Env } from '../core/env';
 import { baseQuery, parseLang } from '../core/env';
-import { leagueMap, shapeFixture, shapeMatch, shapeNews, shapeTable } from '../core/normalize';
+import {
+  leagueMap,
+  shapeFixture,
+  shapeMatch,
+  shapeNews,
+  shapePlayerHits,
+  shapePlayerProfile,
+  shapeTable,
+} from '../core/normalize';
 import { githubConfigured } from '../core/admin-session';
 import { mailStatus } from '../core/mail';
 import { googleConfigured } from '../core/oauth';
 import {
+  aliases,
   configured,
   pull,
+  pullFirst,
   pullMedia,
   pullRawMedia,
   pullTable,
@@ -28,6 +38,26 @@ const json = (body: unknown, ttl: number, status = 200): Response =>
 
 const fail = (status: number, code: string, extra: Record<string, unknown> = {}): Response =>
   json({ error: code, ...extra }, 0, status);
+
+const SEARCH_PATHS = [
+  'Data/Search/',
+  'Data/Search/Athletes/',
+  'Data/Athletes/Search/',
+  'Data/Search/Full/',
+  'Data/Athletes/',
+];
+
+const SEARCH_KEYS = ['query', 'Query', 'text', 'Text', 'search', 'Search', 'searchText', 'SearchText', 'term', 'q', 'name'];
+
+const PROFILE_PATHS = [
+  'Data/Athletes/',
+  'Data/Athletes/Details/',
+  'Data/Athletes/Athlete/',
+  'Data/Athlete/',
+  'Data/Athletes/Stats/',
+];
+
+const PROFILE_KEYS = ['athletes', 'Athletes', 'athleteId', 'AthleteId', 'AthleteID', 'athleteIds', 'playerId', 'PlayerID', 'id', 'ID'];
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
@@ -137,6 +167,40 @@ async function route(request: Request, env: Env, segments: string[]): Promise<Re
     if (!/^\d{1,9}$/.test(comp)) return fail(400, 'bad_id');
     const data = await pullTable(env, lang, comp);
     return json({ rows: shapeTable(data) }, 300);
+  }
+
+  if (name === 'players') {
+    const term = (url.searchParams.get('q') || '').trim().slice(0, 60);
+    if (term.length < 2) return json({ items: [] }, 60);
+    const plans = SEARCH_PATHS.map(
+      (path) =>
+        [path, { ...aliases(term, SEARCH_KEYS), sports: '1', fullDetails: 'false' }] as [
+          string,
+          Record<string, string>,
+        ],
+    );
+    const items = await pullFirst(env, lang, plans, (data) => {
+      const hits = shapePlayerHits(data);
+      return hits.length > 0 ? hits : null;
+    });
+    return json({ items: items || [] }, 300);
+  }
+
+  if (name === 'player' && segments[2]) {
+    const id = segments[2];
+    if (!/^\d{1,9}$/.test(id)) return fail(400, 'bad_id');
+    const plans = PROFILE_PATHS.map(
+      (path) =>
+        [path, { ...aliases(id, PROFILE_KEYS), fullDetails: 'true', withStats: 'true' }] as [
+          string,
+          Record<string, string>,
+        ],
+    );
+    const profile = await pullFirst(env, lang, plans, (data) =>
+      shapePlayerProfile(data, Number(id)),
+    );
+    if (!profile) return fail(404, 'missing');
+    return json(profile, 600);
   }
 
   if (name === 'news') {

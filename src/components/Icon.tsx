@@ -1,7 +1,7 @@
 import { snowArt } from '../lib/season';
 const PATHS: Record<string, string> = {
   scores: 'M4 6h16M4 12h16M4 18h10',
-  tables: 'M4 5h16v14H4zM4 10h16M10 5v14',
+  players: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-3.8 3.6-6 8-6s8 2.2 8 6',
   news: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6',
   watch: 'M4 5h16v11H4zM9 20h6M12 16v4M10 8.5v4l4-2z',
   settings:

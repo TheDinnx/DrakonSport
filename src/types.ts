@@ -34,6 +34,7 @@ export interface Member {
   id: number;
   name: string;
   number: number | null;
+  country: number;
   role: 'gk' | 'df' | 'mf' | 'fw' | 'na';
 }
 
@@ -81,6 +82,37 @@ export interface NewsItem {
   source: string;
   published: string;
   image: string | null;
+  url: string | null;
+}
+
+export interface PlayerHit {
+  id: number;
+  name: string;
+  team: string;
+  teamId: number;
+  position: string;
+  role: string;
+  country: number;
+}
+
+export interface PlayerProfile {
+  id: number;
+  name: string;
+  team: string;
+  teamId: number;
+  position: string;
+  role: string;
+  number: number | string | null;
+  countryId: number;
+  country: string;
+  age: number;
+  birth: string;
+  height: string;
+  weight: string;
+  foot: string;
+  value: string;
+  contract: string;
+  stats: { label: string; value: string }[];
 }
 
 export interface Channel {
