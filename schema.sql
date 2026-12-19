@@ -4,7 +4,9 @@ CREATE TABLE IF NOT EXISTS users (
   name TEXT NOT NULL,
   pass TEXT NOT NULL,
   verified INTEGER NOT NULL DEFAULT 0,
-  created INTEGER NOT NULL
+  created INTEGER NOT NULL,
+  provider TEXT NOT NULL DEFAULT 'email',
+  last_login INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS codes (
