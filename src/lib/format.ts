@@ -2,13 +2,17 @@ import type { Lang } from '../types';
 
 const locale = (lang: Lang): string => (lang === 'ar' ? 'ar-IQ-u-nu-latn' : 'en-GB');
 
+const MARKS: Record<Lang, [string, string]> = { en: ['AM', 'PM'], ar: ['ص', 'م'] };
+
 export const formatTime = (iso: string | null, lang: Lang, clock: '24' | '12'): string => {
   if (!iso) return '--:--';
-  return new Intl.DateTimeFormat(locale(lang), {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: clock === '12',
-  }).format(new Date(iso));
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '--:--';
+  const hours = date.getHours();
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  if (clock !== '12') return `${String(hours).padStart(2, '0')}:${minutes}`;
+  const mark = MARKS[lang][hours < 12 ? 0 : 1];
+  return `${hours % 12 || 12}:${minutes} ${mark}`;
 };
 
 export const formatLongDate = (iso: string | null, lang: Lang): string => {
