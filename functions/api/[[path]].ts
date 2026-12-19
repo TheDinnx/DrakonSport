@@ -1,6 +1,9 @@
 import type { Env } from '../core/env';
 import { baseQuery, parseLang } from '../core/env';
 import { leagueMap, shapeFixture, shapeMatch, shapeNews, shapeTable } from '../core/normalize';
+import { githubConfigured } from '../core/admin-session';
+import { mailStatus } from '../core/mail';
+import { googleConfigured } from '../core/oauth';
 import { configured, pull, pullMedia, pullRawMedia, UpstreamError } from '../core/provider';
 
 const FEATURED =
@@ -56,6 +59,9 @@ async function route(request: Request, env: Env, segments: string[]): Promise<Re
       data: configured(env),
       media: Boolean(env.MEDIA_ORIGIN),
       pepper: Boolean(env.SESSION_PEPPER),
+      github: githubConfigured(env),
+      google: googleConfigured(env),
+      mail: await mailStatus(env).catch(() => 'untested'),
       database: false,
       upstream: null,
     };

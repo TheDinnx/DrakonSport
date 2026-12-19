@@ -16,6 +16,63 @@ interface ChannelRow {
 
 const fail = (status: number, code: string): Response => reply({ error: code }, status);
 
+interface UserRow {
+  id: string;
+  email: string;
+  name: string;
+  provider: string;
+  verified: number;
+  created: number;
+  last_login: number;
+}
+
+async function users(request: Request, env: Env, id: string | undefined): Promise<Response> {
+  if (request.method === 'GET') {
+    const now = Math.floor(Date.now() / 1000);
+    const { results } = await env.DB.prepare(
+      'SELECT id, email, name, provider, verified, created, last_login FROM users ORDER BY created DESC LIMIT 1000',
+    ).all<UserRow>();
+    const grouped = await env.DB.prepare(
+      'SELECT provider, COUNT(*) AS n FROM users GROUP BY provider',
+    ).all<{ provider: string; n: number }>();
+    const online = await env.DB.prepare(
+      'SELECT COUNT(DISTINCT user_id) AS n FROM sessions WHERE expires > ?',
+    )
+      .bind(now)
+      .first<{ n: number }>();
+    const byProvider: Record<string, number> = { email: 0, github: 0, google: 0 };
+    for (const row of grouped.results) byProvider[row.provider] = row.n;
+    return reply({
+      total: Object.values(byProvider).reduce((sum, n) => sum + n, 0),
+      byProvider,
+      signedIn: online?.n || 0,
+      users: results.map((row) => ({
+        id: row.id,
+        email: row.email,
+        name: row.name,
+        provider: row.provider,
+        verified: row.verified === 1,
+        created: row.created,
+        lastLogin: row.last_login,
+      })),
+    });
+  }
+  if (!sameOrigin(request)) return fail(403, 'origin');
+  if (request.method === 'DELETE' && id) {
+    const row = await env.DB.prepare('SELECT email FROM users WHERE id = ?')
+      .bind(id)
+      .first<{ email: string }>();
+    if (!row) return fail(404, 'missing');
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id),
+      env.DB.prepare('DELETE FROM codes WHERE email = ?').bind(row.email),
+      env.DB.prepare('DELETE FROM users WHERE id = ?').bind(id),
+    ]);
+    return reply({ ok: true });
+  }
+  return fail(405, 'method');
+}
+
 const streamUrl = (value: string): boolean => {
   try {
     const parsed = new URL(value);
@@ -40,6 +97,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, params }) =>
     if (!admin) return fail(403, 'forbidden');
     const raw = params.path;
     const segments = (Array.isArray(raw) ? raw : raw ? [raw] : []).map(String);
+    if (segments[0] === 'users') return await users(request, env, segments[1]);
     if (segments[0] !== 'channels') return fail(404, 'not_found');
     const id = segments[1];
 

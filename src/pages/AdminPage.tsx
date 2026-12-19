@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { GithubMark } from '../components/Icon';
+import { AdminUsers } from '../components/AdminUsers';
 import { Empty, Loading } from '../components/StatusView';
 import { useApp } from '../i18n';
 import { useAuth } from '../lib/auth';
@@ -36,6 +37,7 @@ export function AdminPage({ status }: { status: string }) {
   const [error, setError] = useState('');
   const [replace, setReplace] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [tab, setTab] = useState<'channels' | 'users'>('channels');
   const fileInput = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -151,7 +153,16 @@ export function AdminPage({ status }: { status: string }) {
           </button>
         </div>
       </div>
-      <div className="admin">
+      <div className="segmented admin-tabs" role="radiogroup" aria-label={t.admin.title}>
+        <button type="button" role="radio" aria-checked={tab === 'channels'} onClick={() => setTab('channels')}>
+          {t.admin.tabs.channels}
+        </button>
+        <button type="button" role="radio" aria-checked={tab === 'users'} onClick={() => setTab('users')}>
+          {t.admin.tabs.users}
+        </button>
+      </div>
+      {tab === 'users' ? <AdminUsers /> : null}
+      <div className="admin" hidden={tab !== 'channels'}>
         <form onSubmit={submit}>
           {error ? (
             <div className="notice wide" data-tone="error">
