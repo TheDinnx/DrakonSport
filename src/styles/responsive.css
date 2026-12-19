@@ -26,6 +26,8 @@
 
   .top {
     padding-top: env(safe-area-inset-top);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .nav {
@@ -36,7 +38,9 @@
     justify-content: space-around;
     margin: 0;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-    background: var(--ink-1);
+    background: color-mix(in srgb, var(--ink-1) 92%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-block-start: 1px solid var(--line);
   }
 
@@ -141,9 +145,14 @@
     display: none;
   }
 
-  .story {
+  .story-link {
     grid-template-columns: 104px minmax(0, 1fr);
     gap: 12px;
+  }
+
+  .story[data-plain] .story-link,
+  .story[data-lead] .story-link {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .setting {
