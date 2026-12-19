@@ -23,12 +23,12 @@ export function WatchPage() {
     return (
       <div className="page">
         <h1 className="page-title">{t.watch.title}</h1>
-        <Empty text={t.auth.required} />
-        <p style={{ textAlign: 'center' }}>
+        <div className="state">
+          <strong>{t.auth.required}</strong>
           <a className="btn btn-primary" href={href('account')}>
             {t.auth.signIn}
           </a>
-        </p>
+        </div>
       </div>
     );
   }

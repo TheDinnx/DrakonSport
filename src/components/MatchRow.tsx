@@ -37,12 +37,12 @@ export function MatchRow({ game, selected }: Props) {
       </span>
       <span className="match-teams">
         <span className="team" data-lead={leader > 0 || undefined}>
-          <Crest kind="team" id={game.home.id} name={game.home.name} size={22} />
+          <Crest kind="team" id={game.home.id} name={game.home.name} size={30} />
           <span className="team-name">{game.home.name}</span>
           <span className="team-score">{showScore ? (game.home.score ?? 0) : ''}</span>
         </span>
         <span className="team" data-lead={leader < 0 || undefined}>
-          <Crest kind="team" id={game.away.id} name={game.away.name} size={22} />
+          <Crest kind="team" id={game.away.id} name={game.away.name} size={30} />
           <span className="team-name">{game.away.name}</span>
           <span className="team-score">{showScore ? (game.away.score ?? 0) : ''}</span>
         </span>

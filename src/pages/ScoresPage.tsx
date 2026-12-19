@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Crest } from '../components/Crest';
 import { Icon } from '../components/Icon';
 import { MatchCenter } from '../components/MatchCenter';
 import { MatchRow } from '../components/MatchRow';
@@ -22,6 +23,7 @@ export function ScoresPage({ selected }: Props) {
   const [offset, setOffset] = useState(0);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
+  const [daysOpen, setDaysOpen] = useState(false);
 
   const today = useMemo(() => new Date(), []);
   const date = shiftDay(today, offset);
@@ -44,6 +46,27 @@ export function ScoresPage({ selected }: Props) {
     const sameDay = list.filter((g) => !g.start || localDayOf(g.start) === key);
     return sameDay.length > 0 ? sameDay : list;
   }, [data, key]);
+
+  const dayLabel = useMemo(() => {
+    if (offset === 0) return t.scores.today;
+    if (offset === -1) return t.scores.yesterday;
+    if (offset === 1) return t.scores.tomorrow;
+    return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-IQ' : 'en-GB', { weekday: 'long' }).format(date);
+  }, [offset, date, lang, t]);
+
+  const dayFull = useMemo(
+    () =>
+      new Intl.DateTimeFormat(lang === 'ar' ? 'ar-IQ' : 'en-GB', {
+        day: 'numeric',
+        month: 'long',
+      }).format(date),
+    [date, lang],
+  );
+
+  const pickDay = (step: number) => {
+    setOffset(step);
+    setDaysOpen(false);
+  };
 
   const liveCount = games.filter((g) => g.status === 'live').length;
 
@@ -83,23 +106,66 @@ export function ScoresPage({ selected }: Props) {
     <div className="scores" data-has-match={Boolean(selected)}>
       <div className="list-pane">
         <div className="tools">
-          <div className="days" role="tablist">
-            {SPAN.map((step) => {
-              const d = shiftDay(today, step);
-              return (
-                <button
-                  key={step}
-                  type="button"
-                  role="tab"
-                  className="day"
-                  aria-selected={step === offset}
-                  onClick={() => setOffset(step)}
-                >
-                  <span>{step === 0 ? t.scores.today : weekdayShort(d, lang)}</span>
-                  <small>{dayNumber(d, lang)}</small>
-                </button>
-              );
-            })}
+          <div className="datebar">
+            <button
+              type="button"
+              className="step"
+              aria-label={t.scores.yesterday}
+              disabled={offset <= SPAN[0]}
+              onClick={() => setOffset(offset - 1)}
+            >
+              <span className="flip">
+                <Icon name="back" size={18} />
+              </span>
+            </button>
+            <button
+              type="button"
+              className="date-toggle"
+              aria-expanded={daysOpen}
+              aria-controls="day-panel"
+              onClick={() => setDaysOpen((open) => !open)}
+            >
+              <Icon name="calendar" size={20} />
+              <span className="date-text">
+                <strong>{dayLabel}</strong>
+                <small>{dayFull}</small>
+              </span>
+              <span className="date-chevron" data-open={daysOpen}>
+                <Icon name="chevron" size={18} />
+              </span>
+            </button>
+            <button
+              type="button"
+              className="step"
+              aria-label={t.scores.tomorrow}
+              disabled={offset >= SPAN[SPAN.length - 1]}
+              onClick={() => setOffset(offset + 1)}
+            >
+              <span className="flip">
+                <Icon name="forward" size={18} />
+              </span>
+            </button>
+          </div>
+          <div className="day-panel" id="day-panel" data-open={daysOpen}>
+            <div className="days" role="tablist" aria-label={t.scores.pickDate}>
+              {SPAN.map((step) => {
+                const d = shiftDay(today, step);
+                return (
+                  <button
+                    key={step}
+                    type="button"
+                    role="tab"
+                    className="day"
+                    tabIndex={daysOpen ? 0 : -1}
+                    aria-selected={step === offset}
+                    onClick={() => pickDay(step)}
+                  >
+                    <span>{step === 0 ? t.scores.today : weekdayShort(d, lang)}</span>
+                    <small>{dayNumber(d, lang)}</small>
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <div className="filters">
             {filters.map((item) => (
@@ -134,7 +200,11 @@ export function ScoresPage({ selected }: Props) {
           ) : null}
           {groups.map((group) => (
             <section key={group.id} className="group">
-              <h2>{group.league}</h2>
+              <h2>
+                <Crest kind="league" id={group.id} name={group.league} size={22} />
+                <span>{group.league}</span>
+                <em>{group.items.length}</em>
+              </h2>
               {group.items.map((game) => (
                 <MatchRow key={game.id} game={game} selected={String(game.id) === selected} />
               ))}
