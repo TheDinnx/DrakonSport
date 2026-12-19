@@ -8,7 +8,7 @@ import { removeStale } from './lib/stale.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const TOML = join(ROOT, 'wrangler.toml');
-const PROJECT = process.env.CF_PROJECT || 'dsp';
+const PROJECT = process.env.CF_PROJECT || 'dspn';
 const DATABASE = process.env.CF_DATABASE || 'DrakonSport';
 const ZERO_ID = '00000000-0000-0000-0000-000000000000';
 const MIN_NODE = [22, 19, 0];

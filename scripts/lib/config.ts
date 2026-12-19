@@ -7,7 +7,7 @@ const ROOT = join(import.meta.dirname, '..', '..');
 const DIR = join(homedir(), '.drakonsport');
 const FILE = join(DIR, 'vars.json');
 const DEV = join(ROOT, '.dev.vars');
-const PROJECT = process.env.CF_PROJECT || 'dsp';
+const PROJECT = process.env.CF_PROJECT || 'dspn';
 const SITE = `https://${PROJECT}.pages.dev`;
 
 export interface Field {

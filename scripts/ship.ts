@@ -209,7 +209,7 @@ async function publish(): Promise<void> {
   await api('PATCH', `/repos/${OWNER}/${NAME}`, {
     description:
       'Drakon Sport is a live football hub: real-time scores, fixtures, standings, a full match center with lineups and stats, news and live channels. English and Arabic with full RTL, animated themes and seasonal effects. React 19, TypeScript and Vite on Cloudflare Pages, Functions and D1.',
-    homepage: `https://${process.env.CF_PROJECT || 'dsp'}.pages.dev`,
+    homepage: `https://${process.env.CF_PROJECT || 'dspn'}.pages.dev`,
     has_issues: true,
     has_wiki: false,
   });

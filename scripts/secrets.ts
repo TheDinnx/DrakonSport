@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline/promises';
 
 const ROOT = join(import.meta.dirname, '..');
 const args = process.argv.slice(2);
-const PROJECT = args.find((a) => a.startsWith('--project='))?.slice(10) || 'dsp';
+const PROJECT = args.find((a) => a.startsWith('--project='))?.slice(10) || 'dspn';
 const ALL = args.includes('--all');
 
 const FIELDS: { name: string; hint: string; auto?: boolean }[] = [

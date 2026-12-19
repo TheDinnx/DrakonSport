@@ -1,6 +1,6 @@
 import { checkBrevo, FIELDS, loadStore } from './lib/config.ts';
 
-const PROJECT = process.env.CF_PROJECT || 'dsp';
+const PROJECT = process.env.CF_PROJECT || 'dspn';
 const BASE = process.env.SITE || `https://${PROJECT}.pages.dev`;
 
 interface Health {

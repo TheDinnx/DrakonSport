@@ -4,7 +4,7 @@ A live football hub in your pocket. Real-time scores, fixtures and standings, a 
 news, and live channels. English and Arabic with full right-to-left layout, switchable and animated themes, page
 transitions and seasonal effects like snow. Built on Cloudflare Pages, Functions and D1 with React 19, TypeScript and Bun.
 
-Live: https://dsp.pages.dev
+Live: https://dspn.pages.dev
 
 ## Stack
 
@@ -33,7 +33,7 @@ bun run deploy
 ### Secrets
 
 Set these in the Cloudflare dashboard (Pages project, Settings, Variables and Secrets) or with
-`bunx wrangler pages secret put NAME --project-name dsp`. None of them live in the repository.
+`bunx wrangler pages secret put NAME --project-name dspn`. None of them live in the repository.
 
 | Name                   | Purpose                                                |
 | ---------------------- | ------------------------------------------------------ |
