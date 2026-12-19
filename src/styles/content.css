@@ -16,11 +16,15 @@
 }
 
 .story {
+  padding: 16px 0;
+  border-block-end: 1px solid var(--line);
+}
+
+.story-link {
   display: grid;
   grid-template-columns: 148px minmax(0, 1fr);
   gap: 18px;
-  padding: 16px 0;
-  border-block-end: 1px solid var(--line);
+  align-items: start;
 }
 
 .story img {
@@ -46,12 +50,13 @@
   overflow: hidden;
 }
 
-.story[data-plain] {
+.story[data-plain] .story-link,
+.story[data-lead] .story-link {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.story[data-lead] {
-  grid-template-columns: minmax(0, 1fr);
+a.story-link:hover h2 {
+  color: var(--accent-strong);
 }
 
 .story[data-lead] img {
