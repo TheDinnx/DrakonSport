@@ -1,0 +1,43 @@
+{
+  "name": "DrakonSport",
+  "private": true,
+  "version": "1.1.1",
+  "type": "module",
+  "scripts": {
+    "dev": "bunx --bun vite",
+    "dev:api": "bunx wrangler pages dev dist --port 8788 --persist-to .wrangler/state",
+    "db:local": "bunx wrangler d1 execute DrakonSport --local --file schema.sql --persist-to .wrangler/state",
+    "db:remote": "bunx wrangler d1 execute DrakonSport --remote --file schema.sql",
+    "build": "bun run scripts/bind-database.ts && bunx --bun tsc --noEmit && bunx --bun vite build",
+    "preview": "bun run build && bun run dev:api",
+    "deploy": "bun run build && bunx wrangler pages deploy dist --project-name drakonsport",
+    "typecheck": "bunx --bun tsc --noEmit",
+    "format": "bunx prettier --write .",
+    "setup": "bun run scripts/init-local.ts && bun run db:local",
+    "dev:full": "bunx wrangler pages dev --port 8788 --proxy 5173 --persist-to .wrangler/state -- bunx --bun vite",
+    "go": "bun run tools/go.ts",
+    "check:data": "bun run tools/check.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.2.10",
+    "@fontsource/ibm-plex-sans-arabic": "^5.2.8",
+    "hls.js": "^1.6.16",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.0.4",
+    "javascript-obfuscator": "^4.1.1",
+    "prettier": "^3.6.2",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.3",
+    "wrangler": "^4.20.0",
+    "@types/bun": "^1.2.0"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  }
+}
