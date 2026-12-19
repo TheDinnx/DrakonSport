@@ -1,0 +1,28 @@
+:root {
+  --ink-0: #080c1e;
+  --ink-1: #0e1530;
+  --ink-2: #151e40;
+  --ink-3: #1e2a56;
+  --line: #243063;
+  --line-2: #35448a;
+  --text: #eef3ff;
+  --text-2: #a9b7e0;
+  --text-3: #7685b8;
+  --accent: #35c9ff;
+  --accent-strong: #7adcff;
+  --accent-ink: #04122a;
+  --spark: #ff4f87;
+  --live: #ff4f6d;
+  --amber: #ffcf5c;
+  --red: #f0485f;
+  --radius: 10px;
+  --header: 60px;
+  --nav: 64px;
+  --font:
+    'Figtree Variable', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+
+html[lang='ar'] {
+  --font: 'IBM Plex Sans Arabic', 'Figtree Variable', system-ui, sans-serif;
+}
