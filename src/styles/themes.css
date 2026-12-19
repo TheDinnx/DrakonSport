@@ -1,0 +1,134 @@
+html[data-theme='ocean'] {
+  --ink-0: #051c2b;
+  --ink-1: #082b40;
+  --ink-2: #0d3a55;
+  --ink-3: #144b6b;
+  --line: #185574;
+  --line-2: #2a7396;
+  --text: #ebf8ff;
+  --text-2: #9dc7dd;
+  --text-3: #6c9db7;
+  --accent: #3fd8ff;
+  --accent-strong: #86e7ff;
+  --accent-ink: #03202e;
+  --spark: #ff7ab8;
+}
+
+html[data-theme='rose'] {
+  --ink-0: #1b0b22;
+  --ink-1: #27102f;
+  --ink-2: #361742;
+  --ink-3: #47205a;
+  --line: #4f2766;
+  --line-2: #6d3a8a;
+  --text: #fdeefa;
+  --text-2: #d8b4d6;
+  --text-3: #a98aa9;
+  --accent: #ff6fb5;
+  --accent-strong: #ff9ccf;
+  --accent-ink: #2a0b25;
+  --spark: #8ab4ff;
+}
+
+html[data-theme='gold'] {
+  --ink-0: #0a1030;
+  --ink-1: #111a44;
+  --ink-2: #19255a;
+  --ink-3: #233372;
+  --line: #2a3a78;
+  --line-2: #3f539a;
+  --text: #fbf6e6;
+  --text-2: #bfc3e0;
+  --text-3: #8c93bd;
+  --accent: #ffc83d;
+  --accent-strong: #ffdb7a;
+  --accent-ink: #2a1d00;
+  --spark: #4fc3ff;
+}
+
+html[data-theme='frost'] {
+  --ink-0: #f2f6ff;
+  --ink-1: #ffffff;
+  --ink-2: #e7eefc;
+  --ink-3: #d9e3f8;
+  --line: #cdd9f1;
+  --line-2: #aebfe3;
+  --text: #121a3a;
+  --text-2: #435083;
+  --text-3: #6a77a8;
+  --accent: #1f6bff;
+  --accent-strong: #0f55d8;
+  --accent-ink: #ffffff;
+  --spark: #e0215f;
+  --live: #d6285a;
+  --amber: #b07a00;
+  color-scheme: light;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.swatch {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.swatch-dot {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  transition: transform 0.15s;
+}
+
+.swatch:hover .swatch-dot {
+  transform: scale(1.06);
+}
+
+.swatch[aria-checked='true'] {
+  color: var(--text);
+}
+
+.swatch[aria-checked='true'] .swatch-dot {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+.swatch[aria-checked='true'] .swatch-dot::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-start: 16px;
+  width: 8px;
+  height: 15px;
+  border: solid var(--accent-ink);
+  border-width: 0 3px 3px 0;
+  mix-blend-mode: normal;
+  transform: rotate(45deg);
+}
+
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.picker input[type='color'] {
+  width: 44px;
+  height: 36px;
+  padding: 2px;
+  background: var(--ink-2);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+}
