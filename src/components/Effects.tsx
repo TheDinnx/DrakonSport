@@ -22,47 +22,47 @@ const LEAVES = ['#e8742a', '#c9481f', '#f2a23a', '#9a5b2b', '#d98a2b'];
 const sprites = new Map<number, HTMLCanvasElement>();
 
 function flake(radius: number): HTMLCanvasElement {
-  const key = Math.round(radius * 2);
+  const key = Math.round(radius * 4);
   const cached = sprites.get(key);
   if (cached) return cached;
-  const size = Math.ceil(radius * 2 + 4);
+  const size = Math.ceil(radius * 3.4 + 4);
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
   ctx.translate(size / 2, size / 2);
-  ctx.strokeStyle = '#eef3fa';
-  ctx.fillStyle = '#eef3fa';
-  ctx.lineCap = 'round';
-  if (radius < 3.2) {
+  if (radius < 3) {
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 1.6);
+    glow.addColorStop(0, 'rgba(238, 243, 250, 0.95)');
+    glow.addColorStop(0.5, 'rgba(238, 243, 250, 0.55)');
+    glow.addColorStop(1, 'rgba(238, 243, 250, 0)');
+    ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(0, 0, Math.max(0.7, radius * 0.45), 0, Math.PI * 2);
+    ctx.arc(0, 0, radius * 1.6, 0, Math.PI * 2);
     ctx.fill();
   } else {
-    ctx.lineWidth = Math.max(1, radius * 0.16);
+    ctx.strokeStyle = '#eef3fa';
+    ctx.fillStyle = '#eef3fa';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(0.8, radius * 0.13);
     for (let arm = 0; arm < 6; arm += 1) {
       ctx.save();
       ctx.rotate((arm * Math.PI) / 3);
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(radius, 0);
-      for (const [at, len] of [
-        [0.45, 0.42],
-        [0.72, 0.3],
-      ]) {
-        for (const side of [-1, 1]) {
-          ctx.moveTo(radius * at, 0);
-          ctx.lineTo(
-            radius * at + Math.cos((side * Math.PI) / 3) * radius * len,
-            Math.sin((side * Math.PI) / 3) * radius * len,
-          );
-        }
+      for (const side of [-1, 1]) {
+        ctx.moveTo(radius * 0.55, 0);
+        ctx.lineTo(
+          radius * 0.55 + Math.cos((side * Math.PI) / 3) * radius * 0.32,
+          Math.sin((side * Math.PI) / 3) * radius * 0.32,
+        );
       }
       ctx.stroke();
       ctx.restore();
     }
     ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.16, 0, Math.PI * 2);
+    ctx.arc(0, 0, radius * 0.14, 0, Math.PI * 2);
     ctx.fill();
   }
   sprites.set(key, canvas);
@@ -71,7 +71,12 @@ function flake(radius: number): HTMLCanvasElement {
 
 const rand = (min: number, max: number): number => min + Math.random() * (max - min);
 
-function spawn(kind: Exclude<ActiveEffect, null>, w: number, h: number, scatter: boolean): Particle {
+function spawn(
+  kind: Exclude<ActiveEffect, null>,
+  w: number,
+  h: number,
+  scatter: boolean,
+): Particle {
   const base: Particle = {
     x: rand(0, w),
     y: scatter ? rand(0, h) : rand(-60, -4),
@@ -86,8 +91,14 @@ function spawn(kind: Exclude<ActiveEffect, null>, w: number, h: number, scatter:
     hue: Math.floor(rand(0, 5)),
   };
   if (kind === 'snow') {
-    const r = 1.4 + Math.pow(Math.random(), 2.4) * 15;
-    return { ...base, r, vy: 14 + r * 2.4 + rand(0, 10), vx: rand(-6, 6), alpha: 0.3 + Math.min(0.6, r / 18) };
+    const r = 0.9 + Math.pow(Math.random(), 3) * 3.6;
+    return {
+      ...base,
+      r,
+      vy: 16 + r * 8 + rand(0, 10),
+      vx: rand(-5, 5),
+      alpha: 0.35 + Math.min(0.55, r / 6),
+    };
   }
   if (kind === 'rain') {
     return { ...base, r: rand(8, 18), vy: rand(520, 760), vx: -90, alpha: rand(0.15, 0.4) };
@@ -110,7 +121,7 @@ function spawn(kind: Exclude<ActiveEffect, null>, w: number, h: number, scatter:
 
 function countFor(kind: Exclude<ActiveEffect, null>, w: number): number {
   const narrow = w < 640;
-  if (kind === 'snow') return narrow ? 34 : 70;
+  if (kind === 'snow') return narrow ? 44 : 90;
   if (kind === 'rain') return narrow ? 70 : 140;
   if (kind === 'confetti') return narrow ? 50 : 110;
   if (kind === 'leaves') return narrow ? 16 : 30;
