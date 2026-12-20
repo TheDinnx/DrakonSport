@@ -114,10 +114,10 @@ export async function pullMedia(
 const PRIVATE_HOST =
   /^(localhost|.*\.local|.*\.internal|\d{1,3}(\.\d{1,3}){3}|\[.*\])$/i;
 
-const safeRemote = (value: string): URL | null => {
+const safeRemote = (value: string, plain = false): URL | null => {
   try {
     const url = new URL(value);
-    if (url.protocol !== 'https:') return null;
+    if (url.protocol !== 'https:' && !(plain && url.protocol === 'http:')) return null;
     if (url.username || url.password || PRIVATE_HOST.test(url.hostname)) return null;
     if (url.href.length > 600) return null;
     return url;
@@ -130,8 +130,8 @@ export async function pullRawMedia(env: Env, encodedPath: string): Promise<Respo
   const base = origin(env.MEDIA_ORIGIN);
   try {
     const decoded = atob(encodedPath.replace(/-/g, '+').replace(/_/g, '/'));
-    if (decoded.startsWith('~https://')) {
-      const remote = safeRemote(decoded.slice(1));
+    if (decoded.startsWith('~https://') || decoded.startsWith('~http://')) {
+      const remote = safeRemote(decoded.slice(1), true);
       if (!remote) return null;
       const response = await fetch(remote.href, {
         headers: {
@@ -169,7 +169,7 @@ const encodeToken = (value: string): string =>
   btoa(value).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 export const plainToken = (_env: Env, url: unknown): string | null => {
-  if (typeof url !== 'string' || !safeRemote(url)) return null;
+  if (typeof url !== 'string' || !safeRemote(url, true)) return null;
   return encodeToken(`~${url}`);
 };
 

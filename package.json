@@ -25,6 +25,7 @@
     "@fontsource-variable/figtree": "^5.2.10",
     "@fontsource/ibm-plex-sans-arabic": "^5.2.8",
     "hls.js": "^1.6.16",
+    "mpegts.js": "^1.8.2",
     "react": "^19.0.1",
     "react-dom": "^19.0.1"
   },

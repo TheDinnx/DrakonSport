@@ -124,8 +124,18 @@ export interface PlayerProfile {
 export interface Channel {
   id: string;
   name: string;
-  logo?: string;
-  group?: string;
+  logo: string;
+  group: string;
+  servers: number;
+  expires: number;
+}
+
+export interface PlayServer {
+  index: number;
+  kind: 'hls' | 'ts' | 'file';
+  name: string;
+  url: string;
+  relay: string;
 }
 
 export type ChangeType = 'feat' | 'fix' | 'perf' | 'refactor' | 'style';

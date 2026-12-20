@@ -2,7 +2,7 @@ import type { Env } from '../core/env';
 import { bootstrap } from '../core/boot';
 import { reply } from '../core/http';
 
-const NEEDS_DB = /^\/api\/(auth|admin)(\/|$)|^\/api\/v1\/(channels|play)$/;
+const NEEDS_DB = /^\/api\/(auth|admin)(\/|$)|^\/api\/v1\/(channels|play|relay)$/;
 
 export const onRequest: PagesFunction<Env> = async ({ request, env, next }) => {
   const path = new URL(request.url).pathname;

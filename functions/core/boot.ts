@@ -8,6 +8,7 @@ const STATEMENTS: string[] = [
   `CREATE TABLE IF NOT EXISTS admin_sessions ( hash TEXT PRIMARY KEY, login TEXT NOT NULL, email TEXT NOT NULL, expires INTEGER NOT NULL )`,
   `CREATE TABLE IF NOT EXISTS limits ( key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset INTEGER NOT NULL )`,
   `CREATE TABLE IF NOT EXISTS channels ( id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT NOT NULL, logo TEXT NOT NULL DEFAULT '', grp TEXT NOT NULL DEFAULT '', sort INTEGER NOT NULL DEFAULT 0, enabled INTEGER NOT NULL DEFAULT 1, created INTEGER NOT NULL )`,
+  `CREATE INDEX IF NOT EXISTS channels_url ON channels (url)`,
   `CREATE TABLE IF NOT EXISTS user_profiles ( user_id TEXT NOT NULL, provider TEXT NOT NULL, data TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY (user_id, provider) )`,
   `CREATE TABLE IF NOT EXISTS recovery_codes ( user_id TEXT NOT NULL, hash TEXT NOT NULL, used INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, hash) )`,
   `CREATE TABLE IF NOT EXISTS challenges ( hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0 )`,
@@ -22,6 +23,12 @@ const COLUMNS: [string, string][] = [
   ['totp_secret', `ALTER TABLE users ADD COLUMN totp_secret TEXT NOT NULL DEFAULT ''`],
   ['totp_enabled', `ALTER TABLE users ADD COLUMN totp_enabled INTEGER NOT NULL DEFAULT 0`],
   ['totp_last', `ALTER TABLE users ADD COLUMN totp_last INTEGER NOT NULL DEFAULT 0`],
+];
+
+const CHANNEL_COLUMNS: [string, string][] = [
+  ['alt', `ALTER TABLE channels ADD COLUMN alt TEXT NOT NULL DEFAULT '[]'`],
+  ['expires', `ALTER TABLE channels ADD COLUMN expires INTEGER NOT NULL DEFAULT 0`],
+  ['days', `ALTER TABLE channels ADD COLUMN days INTEGER NOT NULL DEFAULT 127`],
 ];
 
 let schemaReady = false;
@@ -40,6 +47,11 @@ async function ensureSchema(env: Env): Promise<void> {
   const have = new Set(info.results.map((row) => row.name));
   for (const [name, statement] of COLUMNS) {
     if (!have.has(name)) await env.DB.prepare(statement).run();
+  }
+  const channelInfo = await env.DB.prepare('PRAGMA table_info(channels)').all<{ name: string }>();
+  const channelHave = new Set(channelInfo.results.map((row) => row.name));
+  for (const [name, statement] of CHANNEL_COLUMNS) {
+    if (!channelHave.has(name)) await env.DB.prepare(statement).run();
   }
   schemaReady = true;
 }
