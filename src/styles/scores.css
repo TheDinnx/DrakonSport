@@ -426,3 +426,15 @@ html[dir='rtl'] .match[data-live='true'] {
   min-width: 2ch;
   font-variant-numeric: tabular-nums;
 }
+
+.match-status[data-counting='true'] {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--accent-strong);
+  min-width: 64px;
+  text-align: center;
+}
+
+.mc-result strong[data-ticking='true'] {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}

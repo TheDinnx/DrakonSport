@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useApp } from '../i18n';
 import { endpoint, useResource } from '../lib/resource';
 import { useCrestColor } from '../lib/color';
+import { snapOf, toggleMatchFavorite, useFavorites } from '../lib/favorites';
+import { clockText, COUNTDOWN_WINDOW, serverNow, useNow } from '../lib/clock';
 import { countdown, formatLongDate, formatTime } from '../lib/format';
 import type { Lineup, MatchDetail, MatchEvent, Member } from '../types';
 import { Crest, Flag } from './Crest';
@@ -26,13 +28,16 @@ export function MatchCenter({ id, onClose }: Props) {
     enabled: settings.autoRefresh,
   });
 
+  const favorites = useFavorites();
   const homeTint = useCrestColor(data?.fixture.home.id ?? 0);
   const awayTint = useCrestColor(data?.fixture.away.id ?? 0);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 30000);
-    return () => window.clearInterval(timer);
-  }, []);
+  const startMs = data?.fixture.start ? Date.parse(data.fixture.start) : 0;
+  const nearStart =
+    data?.fixture.status === 'scheduled' &&
+    startMs > 0 &&
+    startMs - serverNow() <= COUNTDOWN_WINDOW + 60000 &&
+    startMs - serverNow() > -600000;
+  const now = useNow(Boolean(nearStart));
 
   if (loading && !data) return <Panel onClose={onClose} body={<Loading />} />;
   if (!data) return <Panel onClose={onClose} body={<Failed onRetry={reload} status={status} />} />;
@@ -49,7 +54,10 @@ export function MatchCenter({ id, onClose }: Props) {
   ];
   const tabs = allTabs.filter((item) => item.key !== 'lineups' || fixture.sport === 1 || Boolean(data.lineups));
 
-  const left = countdown(fixture.start, now, lang);
+  const remaining = startMs - now;
+  const ticking = Boolean(nearStart) && remaining > 0 && remaining <= COUNTDOWN_WINDOW;
+  const justStarted = Boolean(nearStart) && remaining <= 0;
+  const left = ticking ? clockText(remaining) : justStarted ? t.scores.started : countdown(fixture.start, now, lang);
   const tints = {
     '--home-tint': homeTint ?? undefined,
     '--away-tint': awayTint ?? undefined,
@@ -60,6 +68,17 @@ export function MatchCenter({ id, onClose }: Props) {
       <div className="mc-league">
         <Crest kind="league" id={fixture.leagueId} name={fixture.league} size={18} />
         <span>{fixture.league}</span>
+        <button
+          type="button"
+          className="star star-inline"
+          aria-pressed={favorites.matches.some((item) => item.id === fixture.id)}
+          aria-label={
+            favorites.matches.some((item) => item.id === fixture.id) ? t.fav.remove : t.fav.add
+          }
+          onClick={() => toggleMatchFavorite(snapOf(fixture))}
+        >
+          <Icon name="star" size={18} />
+        </button>
       </div>
       <div className="mc-score">
         <TeamBlock id={fixture.home.id} name={fixture.home.name} />
@@ -74,7 +93,9 @@ export function MatchCenter({ id, onClose }: Props) {
           ) : (
             <>
               <span>{formatLongDate(fixture.start, lang)}</span>
-              <strong>{left ?? formatTime(fixture.start, lang, settings.clock)}</strong>
+              <strong dir={ticking ? 'ltr' : undefined} data-ticking={ticking || undefined}>
+                {left ?? formatTime(fixture.start, lang, settings.clock)}
+              </strong>
               {left ? (
                 <span dir="ltr">{formatTime(fixture.start, lang, settings.clock)}</span>
               ) : null}

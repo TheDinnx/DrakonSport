@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import App from './app/App';
 import { AppProvider } from './i18n';
 import { AuthProvider } from './lib/auth';
+import { startClock } from './lib/clock';
 import { loadGeo } from './lib/geo';
 import { loadSettings } from './lib/storage';
 import { applySeasonIcon } from './lib/season';
@@ -16,6 +17,7 @@ const initial = loadSettings();
 applyTheme(initial.theme, initial.accent);
 applySeasonIcon();
 
+startClock();
 await loadGeo();
 
 createRoot(document.getElementById('root') as HTMLElement).render(
