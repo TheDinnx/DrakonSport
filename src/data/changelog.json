@@ -1,5 +1,35 @@
 [
   {
+    "version": "1.6.0",
+    "date": "2026-12-20",
+    "entries": [
+      {
+        "type": "feat",
+        "scope": "team",
+        "text": "add overview, matches, table, squad and news sections to the team page",
+        "ar": "إضافة أقسام نظرة عامة والمباريات والترتيب والتشكيلة والأخبار لصفحة الفريق",
+        "hash": "5eadc6a",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "news",
+        "text": "show each story as a full card with its picture, title and complete description instead of opening a link",
+        "ar": "عرض كل خبر ببطاقة كاملة بالصورة والعنوان والوصف كاملاً بدل فتح الرابط",
+        "hash": "abb1c43",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "match",
+        "text": "stop the stats tab from squeezing into columns and redesign the events list",
+        "ar": "إصلاح تبويب الإحصائيات الذي كان ينضغط بأعمدة وتحسين قائمة الأحداث",
+        "hash": "6174568",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.5.1",
     "date": "2026-12-20",
     "entries": [

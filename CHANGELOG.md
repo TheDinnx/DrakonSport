@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.0 (2026-12-20)
+
+### Added
+
+- **team:** add overview, matches, table, squad and news sections to the team page (5eadc6a)
+- **news:** show each story as a full card with its picture, title and complete description instead of opening a link (abb1c43)
+
+### Fixed
+
+- **match:** stop the stats tab from squeezing into columns and redesign the events list (6174568)
+
 ## 1.5.1 (2026-12-20)
 
 ### Fixed
