@@ -288,7 +288,7 @@ async function route(request: Request, baseEnv: Env, segments: string[]): Promis
       WithTransfers: 'true',
       Sections: 'Transfers',
     });
-    return json({ items: shapeTransfers(data) }, 300);
+    return json({ items: shapeTransfers(data, offset) }, 300);
   }
 
   if (name === 'highlights') {
@@ -316,7 +316,7 @@ async function route(request: Request, baseEnv: Env, segments: string[]): Promis
       MinNewsItems: '0',
       MaxNewsItems: '20',
     });
-    return json({ items: shapeBoom(data, env) }, 60);
+    return json({ items: shapeBoom(data, env, offset) }, 60);
   }
 
   if (name === 'news') {
@@ -331,7 +331,7 @@ async function route(request: Request, baseEnv: Env, segments: string[]): Promis
       OddsFormat: '1',
       NewsLang: baseQuery(env, lang).get('lang') || '1',
     });
-    return json({ items: shapeNews(data, env) }, 300);
+    return json({ items: shapeNews(data, env, offset) }, 300);
   }
 
   return fail(404, 'not_found');
