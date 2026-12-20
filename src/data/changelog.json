@@ -1,5 +1,35 @@
 [
   {
+    "version": "1.4.0",
+    "date": "2026-12-20",
+    "entries": [
+      {
+        "type": "feat",
+        "scope": "search",
+        "text": "search players, teams and competitions together and link them to their own pages",
+        "ar": "بحث موحد للاعبين والفرق والبطولات مع صفحة لكل واحد",
+        "hash": "da21179",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "news",
+        "text": "tabs for news, buzz, transfers and highlights, and a picture on every story",
+        "ar": "تبويبات للأخبار والأحدث والانتقالات والملخصات وصورة لكل خبر",
+        "hash": "64bee65",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "api",
+        "text": "add team pages, league tables, suggestions, transfers, highlights, buzz and the next match of a player",
+        "ar": "صفحات الفرق وجداول الدوريات والاقتراحات والانتقالات والملخصات والأحدث والمباراة القادمة للاعب",
+        "hash": "610aba1",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.3.2",
     "date": "2026-12-20",
     "entries": [

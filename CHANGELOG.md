@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 (2026-12-20)
+
+### Added
+
+- **search:** search players, teams and competitions together and link them to their own pages (da21179)
+- **news:** tabs for news, buzz, transfers and highlights, and a picture on every story (64bee65)
+- **api:** add team pages, league tables, suggestions, transfers, highlights, buzz and the next match of a player (610aba1)
+
 ## 1.3.2 (2026-12-20)
 
 ### Fixed
