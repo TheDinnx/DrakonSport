@@ -9,7 +9,8 @@ import {
 } from '../../../core/admin-session';
 import { clearModeCookie, readMode, userForEmail } from '../../../core/oauth';
 import { allow } from '../../../core/security';
-import { openSession } from '../../../core/user-session';
+import { githubProfile, saveProfile } from '../../../core/profile';
+import { enter } from '../../../core/twofactor';
 
 const AGENT = 'DrakonSport-Admin';
 
@@ -68,7 +69,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     const token = granted.access_token || '';
     if (!token) return fail('failed');
 
-    const profile = await getJson<{ login?: string; name?: string | null }>(
+    const profile = await getJson<any>(
       'https://api.github.com/user',
       token,
     );
@@ -85,7 +86,29 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
         profile.name || profile.login,
         'github',
       );
-      return done('/#/scores', [await openSession(env, id)]);
+      const [repos, orgs, socials] = await Promise.all([
+        getJson<any[]>(
+          `https://api.github.com/users/${encodeURIComponent(profile.login)}/repos?sort=updated&per_page=8&type=owner`,
+          token,
+        ),
+        getJson<any[]>(`https://api.github.com/users/${encodeURIComponent(profile.login)}/orgs`, token),
+        getJson<any[]>('https://api.github.com/user/social_accounts', token),
+      ]);
+      await saveProfile(
+        env,
+        id,
+        'github',
+        githubProfile(profile, {
+          repos: repos || [],
+          orgs: orgs || [],
+          socials: socials || [],
+          emails,
+        }),
+      );
+      const entry = await enter(env, id);
+      return entry.kind === 'challenge'
+        ? done('/#/account/2fa', [entry.cookie])
+        : done('/#/scores', [entry.cookie]);
     }
 
     const email = matchesAdmin(env, { login: profile.login, emails });

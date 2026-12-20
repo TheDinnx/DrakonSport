@@ -7,7 +7,8 @@ import {
   userForEmail,
 } from '../../../core/oauth';
 import { allow } from '../../../core/security';
-import { openSession } from '../../../core/user-session';
+import { googleProfile, saveProfile } from '../../../core/profile';
+import { enter } from '../../../core/twofactor';
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const done = (target: string, cookies: string[] = []) =>
@@ -47,10 +48,15 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       email_verified?: boolean;
       name?: string;
     };
+    const full = profile as Record<string, unknown>;
     if (!profile.email || profile.email_verified !== true) return fail('no_email');
 
     const id = await userForEmail(env, profile.email.toLowerCase(), profile.name || '', 'google');
-    return done('/#/scores', [await openSession(env, id)]);
+    await saveProfile(env, id, 'google', googleProfile(full));
+    const entry = await enter(env, id);
+    return entry.kind === 'challenge'
+      ? done('/#/account/2fa', [entry.cookie])
+      : done('/#/scores', [entry.cookie]);
   } catch {
     return fail('failed');
   }
