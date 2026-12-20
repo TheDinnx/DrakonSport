@@ -2,7 +2,7 @@ import type { Env } from '../../core/env';
 import { reply } from '../../core/http';
 import { VISIBLE_SQL, visibleArgs } from '../../core/schedule';
 import { allow, same, toHex } from '../../core/security';
-import { publicTarget, serverUrl } from '../../core/streams';
+import { ANY_TYPE, publicTarget, serverUrl } from '../../core/streams';
 import { currentUser } from '../../core/user-session';
 
 const encoder = new TextEncoder();
