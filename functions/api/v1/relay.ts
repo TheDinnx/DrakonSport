@@ -2,10 +2,10 @@ import type { Env } from '../../core/env';
 import { reply } from '../../core/http';
 import { VISIBLE_SQL, visibleArgs } from '../../core/schedule';
 import { allow, same, toHex } from '../../core/security';
+import { publicTarget, serverUrl } from '../../core/streams';
 import { currentUser } from '../../core/user-session';
 
 const encoder = new TextEncoder();
-const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|\[.*\]|0\.0\.0\.0|127\..*|10\..*|192\.168\..*|169\.254\..*|172\.(1[6-9]|2\d|3[01])\..*)$/i;
 
 const sign = async (env: Env, value: string): Promise<string> => {
   const key = await crypto.subtle.importKey(
@@ -27,18 +27,6 @@ const pack = (value: string): string =>
 const unpack = (value: string): string => {
   const raw = atob(value.replace(/-/g, '+').replace(/_/g, '/'));
   return new TextDecoder().decode(Uint8Array.from(raw, (char) => char.charCodeAt(0)));
-};
-
-const publicTarget = (value: string): URL | null => {
-  try {
-    const url = new URL(value);
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
-    if (url.username || url.password) return null;
-    if (PRIVATE_HOST.test(url.hostname)) return null;
-    return url;
-  } catch {
-    return null;
-  }
 };
 
 const wrap = async (env: Env, id: string, s: string, absolute: string): Promise<string> => {
@@ -101,14 +89,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       .first<{ url: string; alt: string }>();
     if (!row) return reply({ error: 'missing' }, 404);
 
-    let alt: { url?: string }[] = [];
-    try {
-      const parsed = JSON.parse(row.alt);
-      if (Array.isArray(parsed)) alt = parsed;
-    } catch {
-      alt = [];
-    }
-    const origin = [row.url, ...alt.map((entry) => entry.url || '')][Number(s)];
+    const origin = serverUrl(row, Number(s));
     let target = origin ? publicTarget(origin) : null;
 
     const packed = params.get('u');

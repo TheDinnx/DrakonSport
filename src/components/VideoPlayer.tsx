@@ -31,6 +31,11 @@ interface Plan {
 type Fit = 'fit' | 'fill' | 'stretch';
 type Menu = '' | 'server' | 'quality' | 'zoom';
 
+interface Health {
+  state: 'checking' | 'up' | 'down';
+  ms: number | null;
+}
+
 interface Level {
   index: number;
   label: string;
@@ -77,6 +82,8 @@ export function VideoPlayer({ channel, favorite, onFavorite, onNext, onPrevious 
   const [menu, setMenu] = useState<Menu>('');
   const [full, setFull] = useState(false);
   const [metered, setMetered] = useState(false);
+  const [health, setHealth] = useState<Record<number, Health>>({});
+  const checked = useRef(0);
 
   const current = servers[plan.server];
   const mse = Boolean(current && (current.kind === 'ts' || (current.kind === 'hls' && Hls.isSupported())));
@@ -124,6 +131,43 @@ export function VideoPlayer({ channel, favorite, onFavorite, onNext, onPrevious 
       });
     return () => controller.abort();
   }, [channel.id]);
+
+  const probe = useCallback(
+    (list: PlayServer[]) => {
+      if (list.length < 2) return;
+      checked.current = Date.now();
+      setHealth(Object.fromEntries(list.map((item) => [item.index, { state: 'checking', ms: null }])));
+      list.forEach((item) => {
+        fetch(`/api/v1/ping?id=${encodeURIComponent(channel.id)}&s=${item.index}`, {
+          credentials: 'same-origin',
+        })
+          .then((response) =>
+            response.ok
+              ? (response.json() as Promise<{ ok?: boolean; ms?: number | null }>)
+              : Promise.reject(new Error('ping')),
+          )
+          .then((body) => {
+            setHealth((now) => ({
+              ...now,
+              [item.index]: { state: body.ok ? 'up' : 'down', ms: body.ok ? (body.ms ?? null) : null },
+            }));
+          })
+          .catch(() => {
+            setHealth((now) => ({ ...now, [item.index]: { state: 'down', ms: null } }));
+          });
+      });
+    },
+    [channel.id],
+  );
+
+  useEffect(() => {
+    setHealth({});
+    checked.current = 0;
+  }, [channel.id]);
+
+  useEffect(() => {
+    if (servers.length > 1) probe(servers);
+  }, [servers, probe]);
 
   const fail = useCallback(() => {
     setPlan((now) => {
@@ -748,25 +792,50 @@ export function VideoPlayer({ channel, favorite, onFavorite, onNext, onPrevious 
                 type="button"
                 className="pl-chip"
                 aria-expanded={menu === 'server'}
-                onClick={() => setMenu(menu === 'server' ? '' : 'server')}
+                onClick={() => {
+                  if (menu !== 'server' && Date.now() - checked.current > 15000) probe(servers);
+                  setMenu(menu === 'server' ? '' : 'server');
+                }}
               >
                 <Icon name="server" size={18} />
+                <i
+                  className="pl-dot"
+                  data-state={health[plan.server]?.state || 'checking'}
+                  data-slow={(health[plan.server]?.ms ?? 0) > 900 || undefined}
+                  data-mid={(health[plan.server]?.ms ?? 0) > 300 || undefined}
+                />
                 <span>{current ? serverLabel(current) : t.watch.servers}</span>
               </button>
               {menu === 'server' ? (
                 <div className="pl-menu" role="menu">
                   <h4>{t.watch.servers}</h4>
-                  {servers.map((server) => (
-                    <button
-                      key={server.index}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={plan.server === server.index}
-                      onClick={() => pick(server.index)}
-                    >
-                      {serverLabel(server)}
-                    </button>
-                  ))}
+                  {servers.map((server) => {
+                    const item = health[server.index];
+                    return (
+                      <button
+                        key={server.index}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={plan.server === server.index}
+                        onClick={() => pick(server.index)}
+                      >
+                        <span className="pl-srv">
+                          <i className="pl-dot" data-state={item?.state || 'checking'} data-slow={(item?.ms ?? 0) > 900 || undefined} data-mid={(item?.ms ?? 0) > 300 || undefined} />
+                          <span>{serverLabel(server)}</span>
+                        </span>
+                        <small className="pl-ms" dir="ltr">
+                          {!item || item.state === 'checking'
+                            ? t.watch.checking
+                            : item.state === 'up'
+                              ? `${item.ms ?? 0} ms`
+                              : t.watch.offline}
+                        </small>
+                      </button>
+                    );
+                  })}
+                  <button type="button" className="pl-reset" onClick={() => probe(servers)}>
+                    {t.watch.recheck}
+                  </button>
                 </div>
               ) : null}
             </div>
