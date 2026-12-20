@@ -1,5 +1,95 @@
 [
   {
+    "version": "1.7.1",
+    "date": "2026-12-20",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "watch",
+        "text": "check every server's ping and status separately from the stream",
+        "hash": "36d7417",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "i18n",
+        "text": "strings for watch, favorites and admin tools",
+        "hash": "a2a32b3",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "mobile",
+        "text": "scrolling, compact scores toolbar, auto-hiding tab bar and provider names",
+        "hash": "18e5714",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "favorites",
+        "text": "star channels and matches and manage them from settings",
+        "hash": "38b5913",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "admin",
+        "text": "json import, delete all, paging, duration and weekdays for channels",
+        "hash": "66d5966",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "watch",
+        "text": "rebuild the player with servers, volume meter, zoom, relay and a fast channel list",
+        "hash": "51a3c3e",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "scores",
+        "text": "count down to kickoff by the second in sync with the server clock",
+        "hash": "f4b7205",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "repo",
+        "text": "stop publishing the arabic topic",
+        "hash": "523e8ef",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "sports",
+        "text": "load every sport with a picker and handle games without draws",
+        "hash": "9bf6b15",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "layout",
+        "text": "add section dividers and keep the header logo inside its box",
+        "hash": "d21f67d",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "news",
+        "text": "open stories full screen on phones and drop the trailing link text",
+        "hash": "52e402a",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "account",
+        "text": "make the page scroll, put info first, align buttons and use the Google wordmark",
+        "hash": "844410e",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.7.0",
     "date": "2026-12-20",
     "entries": [

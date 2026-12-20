@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.7.1 (2026-12-20)
+
+### Fixed
+
+- **watch:** check every server's ping and status separately from the stream (36d7417)
+- **i18n:** strings for watch, favorites and admin tools (a2a32b3)
+- **mobile:** scrolling, compact scores toolbar, auto-hiding tab bar and provider names (18e5714)
+- **favorites:** star channels and matches and manage them from settings (38b5913)
+- **admin:** json import, delete all, paging, duration and weekdays for channels (66d5966)
+- **watch:** rebuild the player with servers, volume meter, zoom, relay and a fast channel list (51a3c3e)
+- **scores:** count down to kickoff by the second in sync with the server clock (f4b7205)
+- **repo:** stop publishing the arabic topic (523e8ef)
+- **sports:** load every sport with a picker and handle games without draws (9bf6b15)
+- **layout:** add section dividers and keep the header logo inside its box (d21f67d)
+- **news:** open stories full screen on phones and drop the trailing link text (52e402a)
+- **account:** make the page scroll, put info first, align buttons and use the Google wordmark (844410e)
+
 ## 1.7.0 (2026-12-20)
 
 ### Added
