@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1 (2026-12-20)
+
+### Fixed
+
+- **setup:** remove a stray brace in the keys helper that stopped the scripts from loading (d435626)
+
 ## 1.5.0 (2026-12-20)
 
 ### Added

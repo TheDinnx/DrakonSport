@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.5.1",
+    "date": "2026-12-20",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "setup",
+        "text": "remove a stray brace in the keys helper that stopped the scripts from loading",
+        "ar": "إزالة قوس زائد في ملف المفاتيح كان يمنع تشغيل السكربتات",
+        "hash": "d435626",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.5.0",
     "date": "2026-12-20",
     "entries": [
