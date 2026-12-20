@@ -1,5 +1,35 @@
 [
   {
+    "version": "1.5.0",
+    "date": "2026-12-20",
+    "entries": [
+      {
+        "type": "feat",
+        "scope": "tv",
+        "text": "mark matches that are on TV, filter them, and show the channels with their logos",
+        "ar": "تمييز المباريات المنقولة تلفزيونياً وفلترتها وعرض القنوات بشعاراتها",
+        "hash": "0993fd9",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "tables",
+        "text": "show every group of a tournament in its own standings table",
+        "ar": "عرض كل مجموعة من البطولة بجدول ترتيب خاص",
+        "hash": "952a2d6",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "region",
+        "text": "pick the content region from the visitor country automatically",
+        "ar": "اختيار منطقة المحتوى حسب بلد الزائر تلقائياً",
+        "hash": "192c105",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.4.0",
     "date": "2026-12-20",
     "entries": [

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0 (2026-12-20)
+
+### Added
+
+- **tv:** mark matches that are on TV, filter them, and show the channels with their logos (0993fd9)
+- **tables:** show every group of a tournament in its own standings table (952a2d6)
+- **region:** pick the content region from the visitor country automatically (192c105)
+
 ## 1.4.0 (2026-12-20)
 
 ### Added
