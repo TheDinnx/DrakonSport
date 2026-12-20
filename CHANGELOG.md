@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.2 (2026-12-20)
+
+### Fixed
+
+- **players:** read player search and profiles from the real data endpoints, with a backup data address (88e31a6)
+
+### Changed
+
+- **mail:** send verification codes without any API key and drop Brevo (de35eac)
+
 ## 1.3.1 (2026-12-19)
 
 ### Fixed
