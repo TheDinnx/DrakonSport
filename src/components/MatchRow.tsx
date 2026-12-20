@@ -3,6 +3,7 @@ import { formatTime } from '../lib/format';
 import { href } from '../lib/router';
 import type { Fixture } from '../types';
 import { Crest } from './Crest';
+import { Icon } from './Icon';
 
 interface Props {
   game: Fixture;
@@ -34,6 +35,11 @@ export function MatchRow({ game, selected }: Props) {
     >
       <span className="match-status" data-live={live} dir="ltr">
         {status}
+        {game.channels.length > 0 ? (
+          <span className="tv-mark" aria-label={t.scores.tv}>
+            <Icon name="watch" size={13} />
+          </span>
+        ) : null}
       </span>
       <span className="match-teams">
         <span className="team" data-lead={leader > 0 || undefined}>

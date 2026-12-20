@@ -12,6 +12,7 @@ export interface Fixture {
   leagueId: number;
   league: string;
   start: string | null;
+  channels: { id: number; name: string }[];
   status: Status;
   clock: string;
   home: Side;
@@ -177,6 +178,7 @@ export interface LeagueData {
   id: number;
   name: string;
   rows: TableRow[];
+  groups: { name: string; rows: TableRow[] }[];
   games: Fixture[];
 }
 

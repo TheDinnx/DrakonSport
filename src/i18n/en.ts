@@ -19,6 +19,8 @@ export const en = {
     live: 'Live',
     finished: 'Finished',
     upcoming: 'Upcoming',
+    tv: 'On TV',
+    channels: 'Broadcast on',
     search: 'Search teams or leagues',
     empty: 'No matches for this filter.',
     emptyDay: 'No fixtures on this day.',

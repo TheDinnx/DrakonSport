@@ -10,7 +10,7 @@ import { dayKey, dayNumber, localDayOf, shiftDay, weekdayShort } from '../lib/fo
 import { go } from '../lib/router';
 import type { Feed, Fixture } from '../types';
 
-type Filter = 'all' | 'live' | 'finished' | 'scheduled';
+type Filter = 'all' | 'live' | 'finished' | 'scheduled' | 'tv';
 
 interface Props {
   selected: string;
@@ -69,11 +69,13 @@ export function ScoresPage({ selected }: Props) {
   };
 
   const liveCount = games.filter((g) => g.status === 'live').length;
+  const tvCount = games.filter((g) => g.channels.length > 0).length;
 
   const groups = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const filtered = games.filter((g) => {
-      if (filter !== 'all' && g.status !== filter) return false;
+      if (filter === 'tv' && g.channels.length === 0) return false;
+      if (filter !== 'all' && filter !== 'tv' && g.status !== filter) return false;
       if (!needle) return true;
       return [g.home.name, g.away.name, g.league].some((s) => s.toLowerCase().includes(needle));
     });
@@ -100,6 +102,7 @@ export function ScoresPage({ selected }: Props) {
     { key: 'live', label: t.scores.live, count: liveCount },
     { key: 'finished', label: t.scores.finished },
     { key: 'scheduled', label: t.scores.upcoming },
+    { key: 'tv', label: t.scores.tv, count: tvCount },
   ];
 
   return (

@@ -21,6 +21,8 @@ export const ar: Dictionary = {
     live: 'مباشر',
     finished: 'انتهت',
     upcoming: 'قادمة',
+    tv: 'على التلفاز',
+    channels: 'تُبث على',
     search: 'ابحث عن فريق أو دوري',
     empty: 'لا توجد مباريات مطابقة.',
     emptyDay: 'لا توجد مباريات في هذا اليوم.',

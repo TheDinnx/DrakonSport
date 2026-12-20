@@ -82,6 +82,17 @@ export function MatchCenter({ id, onClose }: Props) {
         </div>
         <TeamBlock id={fixture.away.id} name={fixture.away.name} />
       </div>
+      {fixture.channels.length > 0 ? (
+        <div className="mc-tv">
+          <span className="muted">{t.scores.channels}</span>
+          {fixture.channels.map((channel) => (
+            <span key={channel.id} className="mc-channel">
+              <Crest kind="broadcaster" id={channel.id} name={channel.name} size={22} />
+              {channel.name}
+            </span>
+          ))}
+        </div>
+      ) : null}
       <nav className="tabs" role="tablist" aria-label={t.nav.scores}>
         {tabs.map((item) => (
           <button

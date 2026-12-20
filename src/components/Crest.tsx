@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 interface Props {
-  kind: 'team' | 'league' | 'player' | 'venue' | 'country';
+  kind: 'team' | 'league' | 'player' | 'venue' | 'country' | 'broadcaster';
   id: number;
   name: string;
   size?: number;
