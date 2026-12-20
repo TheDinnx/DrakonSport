@@ -13,6 +13,21 @@ import {
 } from '../../core/security';
 import { clearAdminCookie, closeAdminSession, currentAdmin } from '../../core/admin-session';
 import { clearCookie, closeSession, currentUser, openSession } from '../../core/user-session';
+import {
+  beginSetup,
+  challengeFrom,
+  clearChallengeCookie,
+  closeChallenge,
+  confirmSetup,
+  disableTwoFactor,
+  enter,
+  regenerateCodes,
+  takeChallenge,
+  twoFactorState,
+  verifySecondFactor,
+  type Entry,
+} from '../../core/twofactor';
+import { loadProfiles } from '../../core/profile';
 
 const CODE_TTL = 600;
 const MAX_TRIES = 5;
@@ -68,6 +83,11 @@ const approve = async (env: Env, id: string): Promise<Response> => {
   return reply({ ok: true, verified: true }, 200, { 'Set-Cookie': await openSession(env, id) });
 };
 
+const through = (entry: Entry): Response =>
+  entry.kind === 'challenge'
+    ? reply({ needs2fa: true, challenge: entry.token }, 200, { 'Set-Cookie': entry.cookie })
+    : reply({ ok: true }, 200, { 'Set-Cookie': entry.cookie });
+
 const validPassword = (value: string): boolean => value.length >= 8 && value.length <= 128;
 
 const outcome = (state: 'sent' | 'mail' | 'throttled'): Response =>
@@ -85,6 +105,18 @@ async function handle(request: Request, env: Env, action: string): Promise<Respo
     ]);
     return reply({ user, admin });
   }
+  if (action === 'profile' && request.method === 'GET') {
+    const user = await currentUser(env, request);
+    if (!user) return fail(401, 'signed_out');
+    const meta = await env.DB.prepare('SELECT created, last_login, provider FROM users WHERE id = ?')
+      .bind(user.id)
+      .first<{ created: number; last_login: number; provider: string }>();
+    return reply({
+      user: { ...user, created: meta?.created || 0, lastLogin: meta?.last_login || 0, provider: meta?.provider || 'email' },
+      twoFactor: await twoFactorState(env, user.id),
+      profiles: await loadProfiles(env, user.id),
+    });
+  }
   if (request.method !== 'POST') return fail(405, 'method');
   if (!sameOrigin(request)) return fail(403, 'origin');
   const body = await readJson(request);
@@ -100,6 +132,45 @@ async function handle(request: Request, env: Env, action: string): Promise<Respo
     await closeSession(env, request);
     await closeAdminSession(env, request);
     return reply({ ok: true }, 200, { 'Set-Cookie': [clearCookie(), clearAdminCookie()] });
+  }
+
+  if (action.startsWith('2fa/')) {
+    const code = text(body.code, 20);
+    if (action === '2fa/login') {
+      const token = challengeFrom(request, text(body.challenge, 64));
+      const id = await takeChallenge(env, token);
+      if (!id) return fail(401, 'challenge');
+      const ok = await verifySecondFactor(env, id, code);
+      if (ok === 'throttled') return fail(429, 'too_many');
+      if (!ok) return fail(401, 'bad_2fa');
+      await closeChallenge(env, token);
+      return reply({ ok: true }, 200, {
+        'Set-Cookie': [await openSession(env, id), clearChallengeCookie()],
+      });
+    }
+    const user = await currentUser(env, request);
+    if (!user) return fail(401, 'signed_out');
+    if (action === '2fa/setup') {
+      const started = await beginSetup(env, user.id);
+      if (started === 'enabled') return fail(409, 'already');
+      return started ? reply(started) : fail(400, 'bad_request');
+    }
+    if (action === '2fa/enable') {
+      const codes = await confirmSetup(env, user.id, code);
+      if (codes === 'throttled') return fail(429, 'too_many');
+      return codes ? reply({ ok: true, codes }) : fail(400, 'bad_2fa');
+    }
+    if (action === '2fa/disable' || action === '2fa/recovery') {
+      const ok = await verifySecondFactor(env, user.id, code);
+      if (ok === 'throttled') return fail(429, 'too_many');
+      if (!ok) return fail(400, 'bad_2fa');
+      if (action === '2fa/disable') {
+        await disableTwoFactor(env, user.id);
+        return reply({ ok: true });
+      }
+      return reply({ ok: true, codes: await regenerateCodes(env, user.id) });
+    }
+    return fail(404, 'not_found');
   }
 
   if (!EMAIL.test(email)) return fail(400, 'bad_email');
@@ -165,7 +236,7 @@ async function handle(request: Request, env: Env, action: string): Promise<Respo
       if (state === 'mail') return approve(env, row.id);
       return state === 'sent' ? reply({ needsVerify: true }) : outcome(state);
     }
-    return reply({ ok: true }, 200, { 'Set-Cookie': await openSession(env, row.id) });
+    return through(await enter(env, row.id));
   }
 
   if (action === 'forgot') {
@@ -191,7 +262,7 @@ async function handle(request: Request, env: Env, action: string): Promise<Respo
       .bind(await hashPassword(password), row.id)
       .run();
     await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(row.id).run();
-    return reply({ ok: true }, 200, { 'Set-Cookie': await openSession(env, row.id) });
+    return through(await enter(env, row.id));
   }
 
   return fail(404, 'not_found');
@@ -199,7 +270,7 @@ async function handle(request: Request, env: Env, action: string): Promise<Respo
 
 export const onRequest: PagesFunction<Env> = async ({ request, env, params }) => {
   const raw = params.path;
-  const action = String(Array.isArray(raw) ? raw[0] : raw || '');
+  const action = (Array.isArray(raw) ? raw : [String(raw || '')]).join('/');
   try {
     return await handle(request, env, action);
   } catch {
