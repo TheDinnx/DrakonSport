@@ -1,4 +1,12 @@
+import { Icon } from '../components/Icon';
 import { useApp } from '../i18n';
+import { logoSrc } from '../lib/channels';
+import {
+  clearFavorites,
+  removeMatchFavorite,
+  setChannelsFavorite,
+  useFavorites,
+} from '../lib/favorites';
 import { href } from '../lib/router';
 import { EFFECTS } from '../lib/season';
 import { BACKDROPS, MOTIONS } from '../lib/storage';
@@ -42,6 +50,17 @@ function Segmented<T extends string | boolean>({
 export function SettingsPage() {
   const { settings, update, t } = useApp();
   const patch = (value: Partial<SettingsShape>) => update(value);
+  const favorites = useFavorites();
+  const when = (iso: string | null) =>
+    iso
+      ? new Intl.DateTimeFormat(settings.lang === 'ar' ? 'ar-IQ' : 'en-GB', {
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: settings.clock === '12',
+        }).format(new Date(iso))
+      : '';
   return (
     <div className="page narrow">
       <h1 className="page-title">{t.nav.settings}</h1>
@@ -193,6 +212,90 @@ export function SettingsPage() {
           ))}
         </select>
       </div>
+      <section className="fav-section" id="favorites">
+        <h2 className="fav-title">
+          <Icon name="star" size={20} />
+          <span>{t.fav.title}</span>
+        </h2>
+        <div className="fav-group">
+          <div className="fav-head">
+            <h3>
+              {t.fav.channels} <em>{favorites.channels.length}</em>
+            </h3>
+            {favorites.channels.length > 0 ? (
+              <button type="button" className="btn" onClick={() => clearFavorites('channels')}>
+                {t.fav.clear}
+              </button>
+            ) : null}
+          </div>
+          {favorites.channels.length === 0 ? (
+            <p className="muted">{t.fav.noChannels}</p>
+          ) : (
+            <ul className="fav-list">
+              {favorites.channels.map((item) => (
+                <li key={item.id} className="fav-item">
+                  <a className="fav-link" href={href('watch', item.id)}>
+                    {item.logo ? <img src={logoSrc(item.logo)} alt="" loading="lazy" /> : <span className="fav-dot" />}
+                    <span>
+                      <strong>{item.name}</strong>
+                      {item.group ? <small>{item.group}</small> : null}
+                    </span>
+                  </a>
+                  <button
+                    type="button"
+                    className="star"
+                    aria-pressed="true"
+                    aria-label={t.fav.remove}
+                    onClick={() => setChannelsFavorite([item], false)}
+                  >
+                    <Icon name="star" size={18} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="fav-group">
+          <div className="fav-head">
+            <h3>
+              {t.fav.matches} <em>{favorites.matches.length}</em>
+            </h3>
+            {favorites.matches.length > 0 ? (
+              <button type="button" className="btn" onClick={() => clearFavorites('matches')}>
+                {t.fav.clear}
+              </button>
+            ) : null}
+          </div>
+          {favorites.matches.length === 0 ? (
+            <p className="muted">{t.fav.noMatches}</p>
+          ) : (
+            <ul className="fav-list">
+              {favorites.matches.map((item) => (
+                <li key={item.id} className="fav-item">
+                  <a className="fav-link" href={href('scores', String(item.id))}>
+                    <span className="fav-dot" />
+                    <span>
+                      <strong>
+                        {item.home} - {item.away}
+                      </strong>
+                      <small>{[item.league, when(item.start)].filter(Boolean).join(' · ')}</small>
+                    </span>
+                  </a>
+                  <button
+                    type="button"
+                    className="star"
+                    aria-pressed="true"
+                    aria-label={t.fav.remove}
+                    onClick={() => removeMatchFavorite(item.id)}
+                  >
+                    <Icon name="star" size={18} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
       <div className="setting">
         <div>
           <h2>{t.about.title}</h2>
