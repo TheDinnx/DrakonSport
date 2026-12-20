@@ -3,7 +3,7 @@ import { useApp } from '../i18n';
 import { useAuth } from '../lib/auth';
 import { formatStamp } from '../lib/format';
 import { go } from '../lib/router';
-import { GithubMark, GoogleMark } from './Icon';
+import { GithubMark, GoogleMark, GoogleWord } from './Icon';
 import { TwoFactorPanel } from './TwoFactor';
 
 interface Profiles {
@@ -86,40 +86,31 @@ export function AccountProfile() {
   const yesNo = (value: unknown) => (value ? p.yes : p.no);
 
   return (
+    <div className="acct-scroll">
     <div className="acct">
-      <section className="acct-card acct-head">
-        <Avatar token={avatar} name={data.user.name} />
-        <div className="acct-title">
-          <h1>{data.user.name}</h1>
-          <p className="muted" dir="ltr">
-            {data.user.email}
-          </p>
-          <div className="profile-sub">
-            <span className="pill">{data.user.provider}</span>
+      <section className="acct-card">
+        <div className="acct-head">
+          <Avatar token={avatar} name={data.user.name} />
+          <div className="acct-title">
+            <h1>{data.user.name}</h1>
+            <p className="muted" dir="ltr">
+              {data.user.email}
+            </p>
+            <div className="acct-sub">
+              <span className="pill">{data.user.provider}</span>
+            </div>
+          </div>
+          <div className="acct-actions">
+            {admin ? (
+              <button type="button" className="btn" onClick={() => go('admin')}>
+                {t.nav.admin}
+              </button>
+            ) : null}
+            <button type="button" className="btn" onClick={() => signOut()}>
+              {t.auth.signOut}
+            </button>
           </div>
         </div>
-        <div className="acct-actions">
-          {admin ? (
-            <button type="button" className="btn" onClick={() => go('admin')}>
-              {t.nav.admin}
-            </button>
-          ) : null}
-          <button type="button" className="btn" onClick={() => signOut()}>
-            {t.auth.signOut}
-          </button>
-        </div>
-      </section>
-
-      <section className="acct-card">
-        <h3 className="group-title">{p.security}</h3>
-        <TwoFactorPanel
-          enabled={data.twoFactor.enabled}
-          recoveryLeft={data.twoFactor.recoveryLeft}
-          onChange={() => {
-            load();
-            refresh();
-          }}
-        />
         <Facts
           rows={[
             { label: p.joined, value: stamp(data.user.created) },
@@ -131,14 +122,14 @@ export function AccountProfile() {
 
       {!github && !google ? (
         <section className="acct-card">
-          <h3 className="group-title">{p.connected}</h3>
+          <h3 className="acct-section">{p.connected}</h3>
           <p className="muted">{p.none}</p>
         </section>
       ) : null}
 
       {github ? (
         <section className="acct-card">
-          <h3 className="group-title">
+          <h3 className="acct-section">
             <GithubMark /> {p.github}
           </h3>
           <div className="acct-head">
@@ -218,8 +209,8 @@ export function AccountProfile() {
 
       {google ? (
         <section className="acct-card">
-          <h3 className="group-title">
-            <GoogleMark /> {p.google}
+          <h3 className="acct-section" data-brand="google">
+            <GoogleMark size={20} /> <GoogleWord />
           </h3>
           <div className="acct-head">
             <Avatar token={google.data.avatar} name={String(google.data.name || '?')} />
@@ -241,6 +232,19 @@ export function AccountProfile() {
           />
         </section>
       ) : null}
+
+      <section className="acct-card">
+        <h3 className="acct-section">{p.security}</h3>
+        <TwoFactorPanel
+          enabled={data.twoFactor.enabled}
+          recoveryLeft={data.twoFactor.recoveryLeft}
+          onChange={() => {
+            load();
+            refresh();
+          }}
+        />
+      </section>
+    </div>
     </div>
   );
 }

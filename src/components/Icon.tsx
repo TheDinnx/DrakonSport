@@ -84,3 +84,16 @@ export function GoogleMark({ size = 18 }: { size?: number }) {
     </svg>
   );
 }
+
+export function GoogleWord() {
+  return (
+    <span className="google-word" aria-label="Google">
+      <b>G</b>
+      <b>o</b>
+      <b>o</b>
+      <b>g</b>
+      <b>l</b>
+      <b>e</b>
+    </span>
+  );
+}

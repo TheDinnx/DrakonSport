@@ -1,9 +1,15 @@
 .auth {
   display: grid;
-  min-height: 100%;
-  place-items: center;
-  padding: 24px 14px;
+  height: 100%;
+  place-items: start center;
+  padding: 24px 14px calc(32px + env(safe-area-inset-bottom));
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.auth > .auth-card {
+  margin-block: auto;
 }
 
 .auth-card {
@@ -216,13 +222,20 @@ a.btn {
   gap: 12px;
 }
 
+.acct-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 .acct {
   display: grid;
   gap: 16px;
+  align-content: start;
   width: min(860px, 100%);
   margin-inline: auto;
-  padding: 20px 14px 40px;
-  overflow-y: auto;
+  padding: 20px clamp(14px, 3vw, 24px) calc(48px + env(safe-area-inset-bottom));
 }
 
 .acct-card {
@@ -239,6 +252,66 @@ a.btn {
   flex-wrap: wrap;
   align-items: center;
   gap: 16px;
+}
+
+.acct-head .acct-actions {
+  margin-inline-start: auto;
+}
+
+.acct-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.acct-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.acct-section[data-brand='google'] {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.google-word {
+  font-family: 'Product Sans', 'Google Sans', 'Google Sans Text', Arial, 'Helvetica Neue', sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.google-word b:nth-child(1),
+.google-word b:nth-child(4) {
+  color: #4285f4;
+}
+
+.google-word b:nth-child(2),
+.google-word b:nth-child(6) {
+  color: #ea4335;
+}
+
+.google-word b:nth-child(3) {
+  color: #fbbc05;
+}
+
+.google-word b:nth-child(5) {
+  color: #34a853;
+}
+
+.google-word b {
+  font-weight: inherit;
 }
 
 .acct-title {
@@ -331,6 +404,8 @@ a.btn {
 .twofa-panel {
   display: grid;
   gap: 12px;
+  justify-items: stretch;
+  text-align: start;
 }
 
 .twofa-actions {
@@ -338,6 +413,16 @@ a.btn {
   flex-wrap: wrap;
   gap: 8px;
   justify-content: center;
+}
+
+.twofa-panel .twofa-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  justify-content: stretch;
+}
+
+.twofa-panel .twofa-actions .btn {
+  width: 100%;
 }
 
 .qr {
