@@ -1,0 +1,54 @@
+.page-title,
+.record-title {
+  padding-block-end: 14px;
+  border-block-end: 1px solid var(--line);
+}
+
+.profile-head .page-title {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0 0 10px;
+  border-block-end: 1px solid var(--line);
+}
+
+.block > .group-title,
+.profile > h3,
+.profile h3 {
+  padding-block-end: 10px;
+  border-block-end: 1px solid var(--line);
+}
+
+.setting h2 + .muted {
+  margin-block-start: 2px;
+}
+
+.group h2 {
+  border-block-end: 1px solid var(--line);
+}
+
+.brand svg {
+  flex: none;
+  overflow: hidden;
+}
+
+.brand {
+  min-width: 0;
+}
+
+.top .account {
+  flex: none;
+  max-width: 40vw;
+}
+
+.top .account span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
