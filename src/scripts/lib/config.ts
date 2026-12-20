@@ -68,19 +68,9 @@ export const GROUPS: Group[] = [
     steps: [
       'Paste the address you were given for the scores data service, starting with https://',
       'Then paste the address of the image service the same way.',
+      'Then the backup scores address, or press Enter to skip it. It is used when the first one fails.',
       'They are saved only on this computer and uploaded to Cloudflare as secrets. They never go to GitHub.',
       'If the site already worked before, they are still on Cloudflare. Press Enter to keep them.',
-    ],
-  },
-  {
-    id: 'brevo',
-    title: 'Brevo, sends the verification code to the email',
-    steps: [
-      'Create a free account at https://www.brevo.com and finish the activation steps.',
-      'Open Senders, Domains and Dedicated IPs, Senders, Add a sender with your real email.',
-      'Open the email Brevo sends you and press the verify link.',
-      'Open SMTP and API, API keys, Generate a new API key and copy it.',
-      'If codes fail later with unrecognised IP address: Security, Authorised IPs, deactivate blocking.',
     ],
   },
 ];
@@ -93,11 +83,10 @@ export const FIELDS: Field[] = [
   { name: 'GOOGLE_CLIENT_SECRET', group: 'google-oauth', deploy: true },
   { name: 'DATA_ORIGIN', group: 'data', deploy: true },
   { name: 'MEDIA_ORIGIN', group: 'data', deploy: true },
-  { name: 'BREVO_API_KEY', group: 'brevo', deploy: true },
-  { name: 'MAIL_FROM', group: 'brevo', deploy: true },
+  { name: 'DATA_ORIGIN_FALLBACK', group: 'data', deploy: true },
 ];
 
-const EXTRA = ['UPSTREAM_UA', 'MAIL_FROM_NAME'];
+const EXTRA = ['UPSTREAM_UA'];
 
 const parse = (file: string): Record<string, string> => {
   const out: Record<string, string> = {};
@@ -169,45 +158,8 @@ export async function checkGithub(token: string): Promise<{ ok: boolean; text: s
   }
 }
 
-export async function checkBrevo(key: string, from: string): Promise<{ ok: boolean; lines: string[] }> {
-  const lines: string[] = [];
-  const call = async (path: string) =>
-    fetch(`https://api.brevo.com/v3/${path}`, {
-      headers: { 'api-key': key, Accept: 'application/json' },
-      signal: AbortSignal.timeout(12000),
-    });
-  try {
-    const account = await call('account');
-    if (!account.ok) {
-      const body = (await account.json().catch(() => ({}))) as { message?: string };
-      lines.push(`Brevo rejected the API key (${account.status}): ${body.message || 'no details'}`);
-      return { ok: false, lines };
-    }
-    const senders = await call('senders');
-    const body = (await senders.json().catch(() => ({}))) as {
-      senders?: { email: string; active: boolean }[];
-    };
-    const found = (body.senders || []).find(
-      (sender) => sender.email.toLowerCase() === from.toLowerCase(),
-    );
-    if (!found) {
-      lines.push(`${from} is not a sender in Brevo. Add it under Senders and verify it.`);
-      return { ok: false, lines };
-    }
-    if (!found.active) {
-      lines.push(`${from} is not verified yet. Open the email from Brevo and press the verify link.`);
-      return { ok: false, lines };
-    }
-    lines.push(`Brevo key works and ${from} is a verified sender`);
-    return { ok: true, lines };
-  } catch {
-    lines.push('could not reach Brevo');
-    return { ok: false, lines };
-  }
-}
-
 async function validate(name: string, store: Store): Promise<boolean> {
-  if (name === 'DATA_ORIGIN' || name === 'MEDIA_ORIGIN') {
+  if (name === 'DATA_ORIGIN' || name === 'MEDIA_ORIGIN' || name === 'DATA_ORIGIN_FALLBACK') {
     const cleaned = store.values[name].replace(/\/+$/, '');
     if (!/^https:\/\/[^\s/]+(\/[^\s]*)?$/.test(cleaned)) {
       console.log('✖ it must start with https:// and have no spaces');
@@ -222,10 +174,7 @@ async function validate(name: string, store: Store): Promise<boolean> {
     console.log(`${result.ok ? '✔' : '✖'} ${result.text}`);
     return result.ok;
   }
-  if (name === 'MAIL_FROM' && store.values.BREVO_API_KEY) {
-    const result = await checkBrevo(store.values.BREVO_API_KEY, store.values.MAIL_FROM);
-    for (const line of result.lines) console.log(`${result.ok ? '✔' : '✖'} ${line}`);
-    return true;
+  return true;
   }
   return true;
 }

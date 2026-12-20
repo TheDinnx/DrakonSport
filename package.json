@@ -17,7 +17,6 @@
     "dev:full": "bunx wrangler pages dev --port 8788 --proxy 5173 --persist-to .wrangler/state -- bunx --bun vite",
     "go": "bun run src/scripts/go.ts",
     "check:data": "bun run src/scripts/check.ts",
-    "check:players": "bun run src/scripts/probe-players.ts",
     "fix": "bun run src/scripts/go.ts --direct",
     "keys": "bun run src/scripts/setup.ts",
     "doctor": "bun run src/scripts/doctor.ts"

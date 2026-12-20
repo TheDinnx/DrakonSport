@@ -19,7 +19,13 @@ const MAX_TRIES = 5;
 
 const fail = (status: number, code: string): Response => reply({ error: code }, status);
 
-async function issueCode(env: Env, email: string, purpose: Purpose, lang: 'en' | 'ar') {
+async function issueCode(
+  env: Env,
+  email: string,
+  purpose: Purpose,
+  lang: 'en' | 'ar',
+  site: string,
+) {
   if (!(await allow(env, `code:${email}`, 5, 3600))) return 'throttled' as const;
   const code = makeCode();
   const now = Math.floor(Date.now() / 1000);
@@ -28,7 +34,7 @@ async function issueCode(env: Env, email: string, purpose: Purpose, lang: 'en' |
   )
     .bind(email, purpose, await codeHash(env, email, purpose, code), now + CODE_TTL)
     .run();
-  return (await sendCode(env, email, code, purpose, lang)) ? ('sent' as const) : ('mail' as const);
+  return (await sendCode(env, email, code, purpose, lang, site)) ? ('sent' as const) : ('mail' as const);
 }
 
 async function consumeCode(env: Env, email: string, purpose: Purpose, code: string) {
@@ -121,7 +127,7 @@ async function handle(request: Request, env: Env, action: string): Promise<Respo
     }
     const id = existing?.id || (await userId(env, email));
     if (!mailReady(env)) return approve(env, id);
-    const state = await issueCode(env, email, 'verify', lang);
+    const state = await issueCode(env, email, 'verify', lang, new URL(request.url).origin);
     return state === 'mail' ? approve(env, id) : outcome(state);
   }
 
@@ -130,7 +136,7 @@ async function handle(request: Request, env: Env, action: string): Promise<Respo
       .bind(email)
       .first<{ verified: number }>();
     if (!row || row.verified) return reply({ ok: true });
-    return outcome(await issueCode(env, email, 'verify', lang));
+    return outcome(await issueCode(env, email, 'verify', lang, new URL(request.url).origin));
   }
 
   if (action === 'verify') {
@@ -155,7 +161,7 @@ async function handle(request: Request, env: Env, action: string): Promise<Respo
     if (!row || !valid) return fail(401, 'invalid');
     if (!row.verified) {
       if (!mailReady(env)) return approve(env, row.id);
-      const state = await issueCode(env, email, 'verify', lang);
+      const state = await issueCode(env, email, 'verify', lang, new URL(request.url).origin);
       if (state === 'mail') return approve(env, row.id);
       return state === 'sent' ? reply({ needsVerify: true }) : outcome(state);
     }
@@ -168,7 +174,7 @@ async function handle(request: Request, env: Env, action: string): Promise<Respo
       .first<{ id: string }>();
     if (!mailReady(env)) return fail(503, 'mail_unavailable');
     if (!row) return reply({ ok: true });
-    return outcome(await issueCode(env, email, 'reset', lang));
+    return outcome(await issueCode(env, email, 'reset', lang, new URL(request.url).origin));
   }
 
   if (action === 'reset') {

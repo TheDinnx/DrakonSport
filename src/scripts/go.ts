@@ -110,7 +110,7 @@ async function syncSecrets(): Promise<void> {
   for (const field of FIELDS) {
     if (field.deploy && keys.values[field.name]) values[field.name] = keys.values[field.name];
   }
-  for (const name of ['UPSTREAM_UA', 'MAIL_FROM_NAME']) {
+  for (const name of ['UPSTREAM_UA']) {
     if (keys.values[name]) values[name] = keys.values[name];
   }
   const names = Object.keys(values);

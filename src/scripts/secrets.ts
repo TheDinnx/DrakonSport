@@ -15,9 +15,7 @@ const FIELDS: { name: string; hint: string; auto?: boolean }[] = [
   { name: 'MEDIA_ORIGIN', hint: 'team and league image service address' },
   { name: 'SESSION_PEPPER', hint: 'generated for you', auto: true },
   { name: 'UPSTREAM_UA', hint: 'optional user agent' },
-  { name: 'BREVO_API_KEY', hint: 'needed to send sign up emails' },
-  { name: 'MAIL_FROM', hint: 'verified sender address in Brevo' },
-  { name: 'MAIL_FROM_NAME', hint: 'sender name, default Drakon Sport' },
+  { name: 'DATA_ORIGIN_FALLBACK', hint: 'optional backup scores data address' },
 ];
 
 const wrangler = (params: string[]): { ok: boolean; out: string } => {

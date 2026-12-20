@@ -21,7 +21,6 @@ export const CATALOG: { name: string; label: string }[] = [
   { name: 'GOOGLE_API_KEY', label: 'Google API key' },
   { name: 'GOOGLE_CLIENT_ID', label: 'Google client ID' },
   { name: 'GOOGLE_CLIENT_SECRET', label: 'Google client secret' },
-  { name: 'BREVO_API_KEY', label: 'Brevo' },
   { name: 'CLOUDFLARE_API_TOKEN', label: 'Cloudflare' },
 ];
 

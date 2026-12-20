@@ -17,7 +17,6 @@ if (!process.env.CF_PAGES) {
     ['GITHUB_CLIENT_ID', 'GitHub sign in'],
     ['GOOGLE_CLIENT_ID', 'Google sign in'],
     ['DATA_ORIGIN', 'scores data'],
-    ['BREVO_API_KEY', 'email codes'],
   ];
   const absent = wanted.filter(([name]) => !values[name] && !process.env[name]);
   if (absent.length) {

@@ -1,6 +1,7 @@
 export interface Env {
   DB: D1Database;
   DATA_ORIGIN: string;
+  DATA_ORIGIN_FALLBACK?: string;
   MEDIA_ORIGIN: string;
   UPSTREAM_UA?: string;
   SOURCE_UTC_OFFSET?: string;
@@ -15,9 +16,6 @@ export interface Env {
   ADMIN_GITHUB_EMAIL?: string;
   DEV_PASSPHRASE?: string;
   VAULT_KEY?: string;
-  BREVO_API_KEY?: string;
-  MAIL_FROM?: string;
-  MAIL_FROM_NAME?: string;
   DEV_ECHO_CODE?: string;
 }
 
