@@ -31,7 +31,6 @@ const TOPICS = [
   'pwa-ready',
   'rtl',
   'i18n',
-  'arabic',
   'dashboard',
   'responsive',
   'open-source',
