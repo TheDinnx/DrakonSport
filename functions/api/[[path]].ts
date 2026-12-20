@@ -229,15 +229,24 @@ async function route(request: Request, baseEnv: Env, segments: string[]): Promis
     const id = segments[2];
     if (!/^\d{1,9}$/.test(id)) return fail(400, 'bad_id');
     const newsLang = baseQuery(env, lang).get('lang') || '1';
-    const [dashboard, news] = await Promise.all([
+    const [dashboard, news, games] = await Promise.all([
       pull(env, 'Data/Entities/Competitors/Dashboard', lang, { id }),
       pull(env, 'Data/Dashboard/Light/', lang, {
         NewsLang: newsLang,
         Competitors: id,
         Sections: 'News',
       }).catch(() => ({})),
+      pull(env, 'Data/Games/', lang, {
+        competitors: id,
+        FullCurrTime: 'true',
+        onlyvideos: 'false',
+        withExpanded: 'true',
+        light: 'false',
+        FromDate: shiftedDay(-30),
+        ToDate: shiftedDay(30),
+      }).catch(() => ({})),
     ]);
-    const team = shapeTeam(dashboard, news, env, Number(id));
+    const team = shapeTeam(dashboard, news, games, env, Number(id), offset);
     if (!team) return fail(404, 'missing');
     return json(team, 600);
   }

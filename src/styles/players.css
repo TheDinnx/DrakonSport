@@ -446,59 +446,19 @@
 .story-ph {
   display: grid;
   place-items: center;
-  align-self: stretch;
-  min-height: 96px;
+  min-height: 140px;
   background: linear-gradient(135deg, var(--ink-2), var(--ink-3));
-  border-radius: 10px;
   color: var(--text-3);
 }
 
-.story-link img {
-  width: 100%;
-  height: 100%;
-  min-height: 96px;
-  object-fit: cover;
-  border-radius: 10px;
-}
-
-.story[data-lead] .story-link img,
-.story[data-lead] .story-ph {
-  aspect-ratio: 16 / 9;
-  height: auto;
-}
-
-.group-name {
-  margin: 16px 4px 8px;
-  color: var(--text-2);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.tv-mark {
-  display: inline-grid;
-  place-items: center;
-  margin-inline-start: 6px;
-  color: var(--accent-strong);
-  vertical-align: middle;
-}
-
-.mc-tv {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 24px;
-  background: var(--ink-1);
-  border-block-end: 1px solid var(--line);
-  font-size: 13px;
-}
-
-.mc-channel {
-  display: inline-flex;
-  align-items: center;
+.squad-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 6px;
-  padding: 3px 10px 3px 4px;
-  background: var(--ink-2);
-  border-radius: 999px;
-  font-weight: 600;
+}
+
+.squad-grid .crest {
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
 }

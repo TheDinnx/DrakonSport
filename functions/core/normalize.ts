@@ -563,7 +563,27 @@ const findById = (data: any, id: number): any => {
   return found;
 };
 
-export function shapeTeam(dashboard: any, news: any, env: Env, id: number) {
+const shapeSquad = (data: any) => {
+  const seen = new Set<number>();
+  const out = [];
+  for (const record of collectPeople(data)) {
+    const id = numeric(field(record, ...ID_KEYS));
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const position = positionOf(record);
+    out.push({
+      id,
+      name: text(field(record, ...NAME_KEYS)),
+      position: position.label,
+      role: position.role,
+      number: field(record, 'jerseynum', 'jerseynumber', 'shirtnumber', 'number') ?? null,
+      country: numeric(field(record, 'nationalityid', 'countryid')),
+    });
+  }
+  return out.slice(0, 80);
+};
+
+export function shapeTeam(dashboard: any, news: any, games: any, env: Env, id: number, offset: string) {
   const record = findById(dashboard, id);
   if (!record) return null;
   const countries = namesFor(dashboard, /countr/i);
@@ -594,6 +614,11 @@ export function shapeTeam(dashboard: any, news: any, env: Env, id: number) {
       : null,
     trophies: trophyList(record).length ? trophyList(record) : trophyList(dashboard),
     news: shapeNews(news, env).slice(0, 12),
+    squad: shapeSquad(dashboard),
+    groups: shapeGroups(dashboard),
+    games: ((games?.Games as any[]) || [])
+      .map((game) => shapeFixture(game, leagueMap(games), offset))
+      .sort((x, y) => String(x.start).localeCompare(String(y.start))),
   };
 }
 

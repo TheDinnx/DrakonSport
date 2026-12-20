@@ -172,6 +172,16 @@ export interface TeamProfile {
   } | null;
   trophies: { label: string; value: string }[];
   news: NewsItem[];
+  squad: {
+    id: number;
+    name: string;
+    position: string;
+    role: string;
+    number: number | string | null;
+    country: number;
+  }[];
+  groups: { name: string; rows: TableRow[] }[];
+  games: Fixture[];
 }
 
 export interface LeagueData {
