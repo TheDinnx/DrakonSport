@@ -179,7 +179,14 @@ function Overview({ data }: { data: MatchDetail }) {
                 data-kind={glyph(event.kind)}
                 title={t.match[event.kind]}
               />
-              <span className="event-player">{event.player || t.match[event.kind]}</span>
+              <span className="event-body">
+                <strong>{event.player || t.match[event.kind]}</strong>
+                <small className="muted">
+                  {[t.match[event.kind], event.side === 'away' ? fixture.away.name : fixture.home.name]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </small>
+              </span>
             </li>
           ))}
         </ol>
@@ -347,7 +354,7 @@ function Stats({ data }: { data: MatchDetail }) {
   const { t } = useApp();
   if (data.stats.length === 0) return <Empty text={t.match.noStats} />;
   return (
-    <ul className="stats">
+    <ul className="match-stats">
       {data.stats.map((stat, i) => (
         <li key={`${stat.label}-${i}`}>
           <div className="stat-line">
