@@ -11,11 +11,20 @@ import { ChangelogPage } from '../pages/ChangelogPage';
 import { AdminPage } from '../pages/AdminPage';
 import { ScoresPage } from '../pages/ScoresPage';
 import { SettingsPage } from '../pages/SettingsPage';
+import { LeaguePage } from '../pages/LeaguePage';
 import { PlayersPage } from '../pages/PlayersPage';
+import { TeamPage } from '../pages/TeamPage';
 import { WatchPage } from '../pages/WatchPage';
 
-const TABS: RouteName[] = ['scores', 'players', 'news', 'watch', 'settings'];
-const ORDER: RouteName[] = [...TABS, 'account', 'admin', 'changelog'];
+const TABS = ['scores', 'players', 'news', 'watch', 'settings'] as const;
+const ORDER: RouteName[] = [
+  ...TABS, 'team',
+  'league',
+  'account',
+  'admin',
+  'changelog',
+];
+const SECTION: Partial<Record<RouteName, RouteName>> = { team: 'players', league: 'players' };
 
 export default function App() {
   const route = useRoute();
@@ -47,8 +56,8 @@ export default function App() {
             <a
               key={name}
               href={href(name)}
-              aria-current={route.name === name ? 'page' : undefined}
-              data-active={route.name === name ? 'true' : 'false'}
+              aria-current={(SECTION[route.name] || route.name) === name ? 'page' : undefined}
+              data-active={(SECTION[route.name] || route.name) === name ? 'true' : 'false'}
             >
               <Icon name={name} size={18} />
               <span>{t.nav[name]}</span>
@@ -67,6 +76,8 @@ export default function App() {
       >
         {route.name === 'scores' ? <ScoresPage selected={route.param} /> : null}
         {route.name === 'players' ? <PlayersPage selected={route.param} /> : null}
+        {route.name === 'team' ? <TeamPage id={route.param} /> : null}
+        {route.name === 'league' ? <LeaguePage id={route.param} /> : null}
         {route.name === 'news' ? <NewsPage /> : null}
         {route.name === 'watch' ? <WatchPage /> : null}
         {route.name === 'settings' ? <SettingsPage /> : null}

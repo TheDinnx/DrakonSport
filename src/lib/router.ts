@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
 export type RouteName =
-  'scores' | 'players' | 'news' | 'watch' | 'settings' | 'account' | 'admin' | 'changelog';
+  'scores' | 'players' | 'team' | 'league' | 'news' | 'watch' | 'settings' | 'account' | 'admin' | 'changelog';
 
 export interface Route {
   name: RouteName;
@@ -11,6 +11,8 @@ export interface Route {
 const NAMES: RouteName[] = [
   'scores',
   'players',
+  'team',
+  'league',
   'news',
   'watch',
   'settings',

@@ -3,9 +3,11 @@ import { useApp } from '../i18n';
 import { formatDate } from '../lib/format';
 import { recall } from '../lib/players';
 import { endpoint, useResource } from '../lib/resource';
+import { href } from '../lib/router';
 import type { PlayerProfile as Profile } from '../types';
 import { Crest, Flag } from './Crest';
 import { Icon } from './Icon';
+import { MatchRow } from './MatchRow';
 import { Empty, Failed, Loading } from './StatusView';
 
 type Dict = ReturnType<typeof useApp>['t']['players'];
@@ -54,8 +56,14 @@ export function PlayerProfile({ id }: { id: number }) {
         <div className="profile-title">
           <h2>{name}</h2>
           <div className="profile-sub">
-            {teamId ? <Crest kind="team" id={teamId} name={team} size={22} /> : null}
-            {team ? <span>{team}</span> : null}
+            {teamId ? (
+              <a className="profile-club" href={href('team', String(teamId))}>
+                <Crest kind="team" id={teamId} name={team} size={22} />
+                {team ? <span>{team}</span> : null}
+              </a>
+            ) : team ? (
+              <span>{team}</span>
+            ) : null}
           </div>
           <div className="profile-sub">
             {position ? <span className="pill">{position}</span> : null}
@@ -104,6 +112,12 @@ export function PlayerProfile({ id }: { id: number }) {
               </div>
             ))}
           </dl>
+        </section>
+      ) : null}
+      {data?.next ? (
+        <section>
+          <h3>{t.players.nextMatch}</h3>
+          <MatchRow game={data.next} selected={false} />
         </section>
       ) : null}
       {data && data.trophies.length > 0 ? (
