@@ -24,27 +24,18 @@ function Picture({ token }: { token: string | null }) {
 }
 
 function Story({ item, lead }: { item: NewsItem; lead: boolean }) {
-  const body = (
-    <>
-      <Picture token={item.image} />
-      <div className="story-body">
-        <h2>{item.title}</h2>
-        {item.summary ? <p>{item.summary}</p> : null}
-        {item.source || item.published ? (
-          <small className="muted">{[item.source, item.published].filter(Boolean).join(' · ')}</small>
-        ) : null}
-      </div>
-    </>
-  );
   return (
     <li className="story" data-lead={lead || undefined}>
-      {item.url ? (
-        <a className="story-link" href={item.url} target="_blank" rel="noopener noreferrer">
-          {body}
-        </a>
-      ) : (
-        <div className="story-link">{body}</div>
-      )}
+      <article className="story-card">
+        <Picture token={item.image} />
+        <div className="story-body">
+          <h2>{item.title}</h2>
+          {item.summary ? <p>{item.summary}</p> : null}
+          {item.source || item.published ? (
+            <small className="muted">{[item.source, item.published].filter(Boolean).join(' · ')}</small>
+          ) : null}
+        </div>
+      </article>
     </li>
   );
 }
