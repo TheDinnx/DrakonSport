@@ -22,3 +22,5 @@ export const serverUrl = (row: { url: string; alt: string }, index: number): str
   }
   return [row.url, ...alt.map((entry) => entry.url || '')][index] || '';
 };
+
+export const ANY_TYPE = ['*', '*'].join('/');

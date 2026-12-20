@@ -2,7 +2,7 @@ import type { Env } from '../../core/env';
 import { clientIp, reply } from '../../core/http';
 import { VISIBLE_SQL, visibleArgs } from '../../core/schedule';
 import { allow } from '../../core/security';
-import { publicTarget, serverUrl } from '../../core/streams';
+import { ANY_TYPE, publicTarget, serverUrl } from '../../core/streams';
 import { currentUser } from '../../core/user-session';
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
@@ -30,7 +30,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     const started = Date.now();
     try {
       const response = await fetch(target.href, {
-        headers: { 'User-Agent': 'VLC/3.0.20 LibVLC/3.0.20', Range: 'bytes=0-2047', Accept: '*/*' },
+        headers: { 'User-Agent': 'VLC/3.0.20 LibVLC/3.0.20', Range: 'bytes=0-2047', Accept: ANY_TYPE },
         redirect: 'follow',
         signal: controller.signal,
       });

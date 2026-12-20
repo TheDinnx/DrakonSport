@@ -102,7 +102,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 
     const headers: Record<string, string> = {
       'User-Agent': 'VLC/3.0.20 LibVLC/3.0.20',
-      Accept: '*/*',
+      Accept: ANY_TYPE,
     };
     const range = request.headers.get('Range');
     if (range) headers.Range = range;
