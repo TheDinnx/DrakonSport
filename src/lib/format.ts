@@ -75,3 +75,11 @@ export const formatStamp = (iso: string | null, lang: Lang, clock: '24' | '12'):
   const day = dayKey(date);
   return `${formatDate(day, lang)} · ${formatTime(iso, lang, clock)}`;
 };
+
+const TAIL = /\s*(?:spots?\s*#\d+\s*[\u2013\u2014-]\s*#\d+\s*)+.*$/is;
+
+export const cleanStory = (value: string): string =>
+  (value || '')
+    .replace(TAIL, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .trim();

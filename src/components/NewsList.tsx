@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../i18n';
-import { formatStamp } from '../lib/format';
+import { cleanStory, formatStamp } from '../lib/format';
 import type { NewsItem } from '../types';
 import { Icon } from './Icon';
 
@@ -34,10 +34,15 @@ function Reader({ item, onClose }: { item: NewsItem; onClose: () => void }) {
     const press = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', press);
-    return () => window.removeEventListener('keydown', press);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', press);
+    };
   }, [onClose]);
-  const text = item.body || item.summary;
+  const text = cleanStory(item.body || item.summary);
   return (
     <div className="sheet-back" onClick={onClose}>
       <article
@@ -50,11 +55,13 @@ function Reader({ item, onClose }: { item: NewsItem; onClose: () => void }) {
           <Icon name="close" size={18} />
         </button>
         <Picture token={item.image} large />
-        <h2>{item.title}</h2>
-        <small className="muted">
-          {[item.source, stamp(item, lang, settings.clock)].filter(Boolean).join(' · ')}
-        </small>
-        {text ? <p>{text}</p> : null}
+        <div className="reader-body">
+          <h2>{item.title}</h2>
+          <small className="muted">
+            {[item.source, stamp(item, lang, settings.clock)].filter(Boolean).join(' · ')}
+          </small>
+          {text ? <p>{text}</p> : null}
+        </div>
       </article>
     </div>
   );
@@ -76,7 +83,7 @@ function Story({
         <Picture token={item.image} />
         <span className="story-body">
           <h2>{item.title}</h2>
-          {item.summary ? <p>{item.summary}</p> : null}
+          {item.summary ? <p>{cleanStory(item.summary)}</p> : null}
           <small className="muted">
             {[item.source, stamp(item, lang, settings.clock)].filter(Boolean).join(' · ')}
           </small>
