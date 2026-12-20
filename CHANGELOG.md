@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.1 (2026-12-20)
+
+### Fixed
+
+- **mail:** keep sign up working when the email service fails (5e508f4)
+- **scores:** keep 12-hour times on one line and restore the missing TV and group styles (21a3688)
+
 ## 1.6.0 (2026-12-20)
 
 ### Added

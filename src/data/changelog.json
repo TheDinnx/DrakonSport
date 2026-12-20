@@ -1,5 +1,27 @@
 [
   {
+    "version": "1.6.1",
+    "date": "2026-12-20",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "mail",
+        "text": "keep sign up working when the email service fails",
+        "ar": "استمرار التسجيل حتى عند تعطل خدمة البريد",
+        "hash": "5e508f4",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "scores",
+        "text": "keep 12-hour times on one line and restore the missing TV and group styles",
+        "ar": "إبقاء وقت الـ١٢ ساعة بسطر واحد وإرجاع تنسيقات التلفاز والمجموعات الناقصة",
+        "hash": "21a3688",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.6.0",
     "date": "2026-12-20",
     "entries": [
