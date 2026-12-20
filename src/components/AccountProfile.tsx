@@ -3,6 +3,7 @@ import { useApp } from '../i18n';
 import { useAuth } from '../lib/auth';
 import { formatStamp } from '../lib/format';
 import { go } from '../lib/router';
+import { providerLabel } from '../lib/labels';
 import { GithubMark, GoogleMark, GoogleWord } from './Icon';
 import { TwoFactorPanel } from './TwoFactor';
 
@@ -97,7 +98,7 @@ export function AccountProfile() {
               {data.user.email}
             </p>
             <div className="acct-sub">
-              <span className="pill">{data.user.provider}</span>
+              <span className="pill">{providerLabel(data.user.provider)}</span>
             </div>
           </div>
           <div className="acct-actions">
@@ -115,7 +116,7 @@ export function AccountProfile() {
           rows={[
             { label: p.joined, value: stamp(data.user.created) },
             { label: p.lastLogin, value: stamp(data.user.lastLogin) },
-            { label: p.method, value: data.user.provider },
+            { label: p.method, value: providerLabel(data.user.provider) },
           ]}
         />
       </section>
@@ -194,7 +195,7 @@ export function AccountProfile() {
                 {github.data.socials.map((item: any) => (
                   <li key={item.url}>
                     <a href={item.url} target="_blank" rel="noopener noreferrer" dir="ltr">
-                      {item.provider}: {item.url}
+                      {providerLabel(String(item.provider || ''))}: {item.url}
                     </a>
                   </li>
                 ))}

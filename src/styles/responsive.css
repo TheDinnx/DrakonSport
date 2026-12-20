@@ -183,3 +183,107 @@
     background: transparent;
   }
 }
+
+@media (max-width: 719px) {
+  .app {
+    transition: grid-template-rows 0.26s ease;
+  }
+
+  body[data-nav='hidden'] .app {
+    grid-template-rows: calc(var(--header) + env(safe-area-inset-top)) minmax(0, 1fr) 0px;
+  }
+
+  .nav {
+    transition: transform 0.26s ease;
+  }
+
+  body[data-nav='hidden'] .nav {
+    transform: translateY(110%);
+  }
+
+  .page,
+  .acct-scroll,
+  .auth,
+  .list-pane {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .page {
+    padding: 18px 14px calc(40px + env(safe-area-inset-bottom));
+  }
+
+  .list-pane {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .list-pane .list {
+    overflow: visible;
+    padding: 8px 10px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .tools {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .datebar {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 6px;
+  }
+
+  .step,
+  .date-toggle {
+    height: 46px;
+    border-radius: 12px;
+  }
+
+  .date-toggle {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+
+  .date-text strong {
+    font-size: 15px;
+  }
+
+  .date-text small {
+    font-size: 12px;
+  }
+
+  .filters {
+    margin-inline: -12px;
+    padding-inline: 12px;
+    padding-block-end: 2px;
+  }
+
+  .chip {
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+
+  .search {
+    height: 44px;
+  }
+
+  .acct {
+    padding-inline: 12px;
+  }
+
+  .acct-card {
+    padding: 16px;
+  }
+
+  .fav-section {
+    padding: 14px;
+  }
+
+  .auth {
+    padding-inline: 12px;
+  }
+
+  .sheet:not(.reader) {
+    max-height: 88dvh;
+  }
+}

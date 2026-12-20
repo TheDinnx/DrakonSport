@@ -65,3 +65,17 @@ ol {
 .muted {
   color: var(--text-2);
 }
+
+@supports (height: 100dvh) {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+  }
+}
+
+html,
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}

@@ -40,7 +40,29 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    document.body.dataset.nav = 'shown';
   }, [route.name]);
+
+  useEffect(() => {
+    const seen = new WeakMap<EventTarget, number>();
+    let travelled = 0;
+    const onScroll = (event: Event) => {
+      const target = event.target as HTMLElement | Document;
+      const element = target instanceof Document ? document.scrollingElement : (target as HTMLElement);
+      if (!element) return;
+      const now = element.scrollTop;
+      const before = seen.get(target) ?? now;
+      seen.set(target, now);
+      const delta = now - before;
+      if (Math.abs(delta) < 1) return;
+      travelled = Math.sign(delta) === Math.sign(travelled) ? travelled + delta : delta;
+      if (now < 40) document.body.dataset.nav = 'shown';
+      else if (travelled > 14) document.body.dataset.nav = 'hidden';
+      else if (travelled < -14) document.body.dataset.nav = 'shown';
+    };
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', onScroll, { capture: true });
+  }, []);
 
   return (
     <div className="app">
