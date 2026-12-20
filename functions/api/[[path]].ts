@@ -5,7 +5,13 @@ import {
   shapeFixture,
   shapeMatch,
   shapeNews,
-  shapePlayerHits,
+  shapeBoom,
+  shapeEntities,
+  shapeHighlights,
+  shapeNextGame,
+  shapeSuggestions,
+  shapeTeam,
+  shapeTransfers,
   shapePlayerProfile,
   shapeTable,
 } from '../core/normalize';
@@ -37,7 +43,14 @@ const json = (body: unknown, ttl: number, status = 200): Response =>
 const fail = (status: number, code: string, extra: Record<string, unknown> = {}): Response =>
   json({ error: code, ...extra }, 0, status);
 
+const DEFAULT_LEAGUES = '11,12,17,613,572,332,13,25,573,35,5930';
+
 const pad = (n: number): string => String(n).padStart(2, '0');
+
+const shiftedDay = (days: number): string => {
+  const date = new Date(Date.now() + days * 86400000);
+  return `${pad(date.getUTCDate())}-${pad(date.getUTCMonth() + 1)}-${date.getUTCFullYear()}`;
+};
 
 const dayParam = (value: string | null): string => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
@@ -149,15 +162,14 @@ async function route(request: Request, env: Env, segments: string[]): Promise<Re
 
   if (name === 'players') {
     const term = (url.searchParams.get('q') || '').trim().slice(0, 60);
-    if (term.length < 2) return json({ items: [] }, 60);
+    if (term.length < 2) return json({ items: [], teams: [], leagues: [] }, 60);
     const data = await pull(env, 'Data/Entities/', lang, {
       catalog: 'false',
       onlyfromcache: 'true',
       Search: term,
       limit: '15',
     });
-    const items = shapePlayerHits(data);
-    return json({ items: items }, 300);
+    return json(shapeEntities(data), 300);
   }
 
   if (name === 'player' && segments[2]) {
@@ -171,7 +183,103 @@ async function route(request: Request, env: Env, segments: string[]): Promise<Re
     });
     const profile = shapePlayerProfile(data, Number(id));
     if (!profile) return fail(404, 'missing');
-    return json(profile, 600);
+    const next = await pull(env, 'Data/Entities/Athletes/NextGame/', lang, {
+      athleteID: id,
+      TopBM: '-1',
+    })
+      .then((raw) => shapeNextGame(raw, offset))
+      .catch(() => null);
+    return json({ ...profile, next }, 600);
+  }
+
+  if (name === 'onboarding') {
+    const competitions = await pull(env, 'Data/Entities/Competitions/OnBoarding/', lang, { sid: '1' });
+    const ids = new Set(DEFAULT_LEAGUES.split(','));
+    for (const entry of shapeSuggestions(competitions, {}).leagues) ids.add(String(entry.id));
+    const competitors = await pull(env, 'Data/Entities/Competitors/OnBoarding/', lang, {
+      categorized: 'true',
+      competitions: [...ids].join(','),
+    }).catch(() => ({}));
+    return json(shapeSuggestions(competitions, competitors), 3600);
+  }
+
+  if (name === 'team' && segments[2]) {
+    const id = segments[2];
+    if (!/^\d{1,9}$/.test(id)) return fail(400, 'bad_id');
+    const newsLang = baseQuery(env, lang).get('lang') || '1';
+    const [dashboard, news] = await Promise.all([
+      pull(env, 'Data/Entities/Competitors/Dashboard', lang, { id }),
+      pull(env, 'Data/Dashboard/Light/', lang, {
+        NewsLang: newsLang,
+        Competitors: id,
+        Sections: 'News',
+      }).catch(() => ({})),
+    ]);
+    const team = shapeTeam(dashboard, news, env, Number(id));
+    if (!team) return fail(404, 'missing');
+    return json(team, 600);
+  }
+
+  if (name === 'league' && segments[2]) {
+    const id = segments[2];
+    if (!/^\d{1,9}$/.test(id)) return fail(400, 'bad_id');
+    const [table, games] = await Promise.all([
+      pullTable(env, lang, id).catch(() => null),
+      pull<any>(env, 'Data/Games/', lang, {
+        competitions: id,
+        FullCurrTime: 'true',
+        onlyvideos: 'false',
+        withExpanded: 'true',
+        light: 'false',
+        FromDate: shiftedDay(-7),
+        ToDate: shiftedDay(7),
+      }).catch(() => null),
+    ]);
+    const leagues = leagueMap(games);
+    const fixtures = ((games?.Games as any[]) || [])
+      .map((g) => shapeFixture(g, leagues, offset))
+      .sort((a, b) => String(a.start).localeCompare(String(b.start)));
+    return json(
+      { id: Number(id), name: leagues.get(Number(id)) || '', rows: shapeTable(table), games: fixtures },
+      120,
+    );
+  }
+
+  if (name === 'transfers') {
+    const data = await pull(env, 'Data/Dashboard/Light/', lang, {
+      NewsLang: baseQuery(env, lang).get('lang') || '1',
+      WithTransfers: 'true',
+      Sections: 'Transfers',
+    });
+    return json({ items: shapeTransfers(data) }, 300);
+  }
+
+  if (name === 'highlights') {
+    const data = await pull(env, 'Data/Games/', lang, {
+      FullCurrTime: 'true',
+      onlyvideos: 'true',
+      withExpanded: 'true',
+      light: 'false',
+      sports: '1',
+      FromDate: shiftedDay(-30),
+      ToDate: shiftedDay(1),
+    });
+    return json({ items: shapeHighlights(data, offset, env) }, 600);
+  }
+
+  if (name === 'boom') {
+    const ids = baseQuery(env, lang).get('lang') || '1';
+    const data = await pull(env, 'Data/News/', lang, {
+      Lang: ids,
+      OnlyInLang: 'True',
+      OnlyInCountry: 'False',
+      NewsType: '12',
+      Competitions: '6985',
+      LimitNews: 'True',
+      MinNewsItems: '0',
+      MaxNewsItems: '20',
+    });
+    return json({ items: shapeBoom(data, env) }, 60);
   }
 
   if (name === 'news') {

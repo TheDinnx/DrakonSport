@@ -474,3 +474,187 @@ export function shapePlayerProfile(data: any, wanted: number) {
     trophies: trophyList(record),
   };
 }
+
+const arraysWith = (data: any, pattern: RegExp, accept: (entry: any) => boolean): any[] => {
+  const out: any[] = [];
+  walk(data, '', 0, (key, list) => {
+    if (!pattern.test(key)) return;
+    for (const entry of list) if (accept(entry)) out.push(entry);
+  });
+  return out;
+};
+
+const hasIdName = (entry: any): boolean =>
+  entry && typeof entry === 'object' && numeric(field(entry, 'id')) > 0 && text(field(entry, 'name', 'shortname', 'longname')) !== '';
+
+const entityRows = (data: any, pattern: RegExp) => {
+  const countries = namesFor(data, /countr/i);
+  const seen = new Set<number>();
+  const out = [];
+  for (const entry of arraysWith(data, pattern, hasIdName)) {
+    const id = numeric(field(entry, 'id'));
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const countryId = numeric(field(entry, 'countryid', 'cid', 'nationalityid'));
+    out.push({
+      id,
+      name: text(field(entry, 'name', 'shortname', 'longname')),
+      country: countries.get(countryId) || '',
+      countryId,
+      national: numeric(field(entry, 'type')) === 2,
+    });
+  }
+  return out;
+};
+
+export function shapeEntities(data: any) {
+  return {
+    items: shapePlayerHits(data),
+    teams: entityRows(data, /competitor/i).slice(0, 15),
+    leagues: entityRows(data, /competition/i).slice(0, 15),
+  };
+}
+
+export function shapeSuggestions(competitions: any, competitors: any) {
+  return {
+    leagues: entityRows(competitions, /competition/i).slice(0, 24),
+    teams: entityRows(competitors, /competitor/i).slice(0, 40),
+  };
+}
+
+const findById = (data: any, id: number): any => {
+  let found: any = null;
+  const scan = (node: any, depth: number): void => {
+    if (found || depth > 6 || !node || typeof node !== 'object') return;
+    if (!Array.isArray(node) && numeric(field(node, 'id')) === id && text(field(node, 'name')) !== '') {
+      found = node;
+      return;
+    }
+    for (const key of Object.keys(node)) scan(node[key], depth + 1);
+  };
+  scan(data, 0);
+  return found;
+};
+
+export function shapeTeam(dashboard: any, news: any, env: Env, id: number) {
+  const record = findById(dashboard, id);
+  if (!record) return null;
+  const countries = namesFor(dashboard, /countr/i);
+  const countryId = numeric(field(record, 'countryid', 'cid'));
+  const venue = field(record, 'venue', 'mainvenue', 'stadium');
+  const row = arraysWith(dashboard, /row/i, (entry) => numeric(field(field(entry, 'competitor'), 'id')) === id)[0];
+  return {
+    id,
+    name: text(field(record, 'name', 'longname', 'shortname')),
+    countryId,
+    country: countries.get(countryId) || text(field(record, 'countryname')),
+    venue: venue && typeof venue === 'object'
+      ? {
+          name: text(field(venue, 'name')),
+          city: text(field(venue, 'city', 'cityname')),
+          capacity: numeric(field(venue, 'capacity', 'seatingcapacity')),
+        }
+      : null,
+    standing: row
+      ? {
+          rank: numeric(field(row, 'position')),
+          played: numeric(field(row, 'gameplayed')),
+          won: numeric(field(row, 'gameswon')),
+          drawn: numeric(field(row, 'gameseven')),
+          lost: numeric(field(row, 'gameslost')),
+          points: numeric(field(row, 'points')),
+        }
+      : null,
+    trophies: trophyList(record).length ? trophyList(record) : trophyList(dashboard),
+    news: shapeNews(news, env).slice(0, 12),
+  };
+}
+
+export function shapeTransfers(data: any) {
+  const clubs = namesFor(data, /competitor/i);
+  const rows = arraysWith(data, /transfers?$/i, (entry) => entry && typeof entry === 'object');
+  const out = [];
+  const seen = new Set<number>();
+  for (const entry of rows) {
+    const id = numeric(field(entry, 'id'));
+    if (id && seen.has(id)) continue;
+    if (id) seen.add(id);
+    const from = numeric(field(entry, 'origincompetitorid', 'originid', 'fromid', 'origin'));
+    const to = numeric(field(entry, 'targetcompetitorid', 'targetid', 'toid', 'target'));
+    out.push({
+      id,
+      athleteId: numeric(field(entry, 'athleteid', 'playerid')),
+      player: text(field(entry, 'playername', 'playersname', 'name')),
+      from: { id: from, name: clubs.get(from) || '' },
+      to: { id: to, name: clubs.get(to) || '' },
+      price: text(field(entry, 'price', 'fee', 'pricetext')),
+      status: text(field(entry, 'statustext', 'statusname', 'status')),
+      time: text(field(entry, 'time', 'date', 'transferdate')),
+    });
+  }
+  return out.filter((entry) => entry.player).slice(0, 60);
+}
+
+const YOUTUBE = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/;
+
+export function shapeHighlights(data: any, offset: string, env: Env) {
+  const leagues = leagueMap(data);
+  const out = [];
+  for (const game of data?.Games || []) {
+    const videos: any[] = Array.isArray(game?.Videos) ? game.Videos : [];
+    const comps: any[] = game.Comps || [];
+    const swapped = (game.HomeAwayTeamOrder ?? 1) === 2;
+    const home = comps[swapped ? 1 : 0] || {};
+    const away = comps[swapped ? 0 : 1] || {};
+    for (const video of videos) {
+      const link = text(field(video, 'url', 'videourl', 'link'));
+      const match = YOUTUBE.exec(link);
+      if (!match) continue;
+      out.push({
+        id: `${game.ID}-${match[1]}`,
+        gameId: game.ID,
+        title: text(field(video, 'title', 'name')) || `${home.Name || ''} - ${away.Name || ''}`,
+        league: leagues.get(game.Comp) || '',
+        home: { id: home.ID || 0, name: home.Name || '' },
+        away: { id: away.ID || 0, name: away.Name || '' },
+        videoId: match[1],
+        thumb: mediaToken(env, `https://img.youtube.com/vi/${match[1]}/hqdefault.jpg`),
+        time: toIso(game.STime, offset),
+      });
+      break;
+    }
+  }
+  return out.slice(0, 40);
+}
+
+const clean = (value: string): string =>
+  value.replace(/https?:\/\/\S+/g, '').replace(/#\S+/g, '').replace(/\s+/g, ' ').trim();
+
+export function shapeBoom(data: any, env: Env) {
+  const rows = arraysWith(data, /news|items/i, (entry) => entry && typeof entry === 'object' && numeric(field(entry, 'id')) > 0);
+  const seen = new Set<number>();
+  const out = [];
+  for (const entry of rows) {
+    const id = numeric(field(entry, 'id'));
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const title = clean(text(field(entry, 'title', 'description')));
+    if (!title) continue;
+    out.push({
+      id,
+      title: title.length > 120 ? `${title.slice(0, 117)}...` : title,
+      summary: clean(text(field(entry, 'description'))),
+      source: text(field(entry, 'sourcename')),
+      published: text(field(entry, 'publishtime', 'pubdate')),
+      image: mediaToken(env, firstImage(entry)),
+      url: safeLink(field(entry, 'url', 'link', 'sharelink')),
+    });
+  }
+  return out.slice(0, 30);
+}
+
+export function shapeNextGame(data: any, offset: string) {
+  const game = field(data, 'game') ?? (Array.isArray(data?.Games) ? data.Games[0] : null);
+  if (!game || typeof game !== 'object' || !game.ID) return null;
+  return shapeFixture(game, leagueMap(data), offset);
+}

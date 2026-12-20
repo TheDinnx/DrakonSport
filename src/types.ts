@@ -114,6 +114,7 @@ export interface PlayerProfile {
   contract: string;
   stats: { label: string; value: string }[];
   trophies: { label: string; value: string }[];
+  next: Fixture | null;
 }
 
 export interface Channel {
@@ -138,4 +139,66 @@ export interface Release {
   version: string;
   date: string;
   entries: ChangeEntry[];
+}
+
+export interface Entity {
+  id: number;
+  name: string;
+  country: string;
+  countryId: number;
+  national: boolean;
+}
+
+export interface SearchResult {
+  items: PlayerHit[];
+  teams: Entity[];
+  leagues: Entity[];
+}
+
+export interface TeamProfile {
+  id: number;
+  name: string;
+  countryId: number;
+  country: string;
+  venue: { name: string; city: string; capacity: number } | null;
+  standing: {
+    rank: number;
+    played: number;
+    won: number;
+    drawn: number;
+    lost: number;
+    points: number;
+  } | null;
+  trophies: { label: string; value: string }[];
+  news: NewsItem[];
+}
+
+export interface LeagueData {
+  id: number;
+  name: string;
+  rows: TableRow[];
+  games: Fixture[];
+}
+
+export interface Transfer {
+  id: number;
+  athleteId: number;
+  player: string;
+  from: { id: number; name: string };
+  to: { id: number; name: string };
+  price: string;
+  status: string;
+  time: string;
+}
+
+export interface Highlight {
+  id: string;
+  gameId: number;
+  title: string;
+  league: string;
+  home: { id: number; name: string };
+  away: { id: number; name: string };
+  videoId: string;
+  thumb: string | null;
+  time: string | null;
 }
