@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.7.0 (2026-12-20)
+
+### Added
+
+- **scores:** collapsible date bar, larger match cards, league crests and a live pulse (4958810)
+- **account:** GitHub and Google buttons on the sign in page (3ff6e3e)
+- **motion:** page transitions, animated backgrounds and new themes (f46589f)
+- **db:** track the sign up method and the last sign in (8b258d7)
+- **auth:** sign in and sign up with GitHub and Google (ca18bdc)
+- **admin:** users list with sign up method, counts and removal (307984e)
+
+### Fixed
+
+- **server:** create tables and the session secret on first request (de12842)
+- **mail:** keep sign up working when the email service fails (f82d53b)
+
 ## 1.6.1 (2026-12-20)
 
 ### Fixed

@@ -1,5 +1,75 @@
 [
   {
+    "version": "1.7.0",
+    "date": "2026-12-20",
+    "entries": [
+      {
+        "type": "feat",
+        "scope": "scores",
+        "text": "collapsible date bar, larger match cards, league crests and a live pulse",
+        "ar": "شريط تاريخ قابل للطي وبطاقات مباريات أكبر مع شعارات الدوريات ونبض للمباريات المباشرة",
+        "hash": "4958810",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "account",
+        "text": "GitHub and Google buttons on the sign in page",
+        "ar": "أزرار GitHub وGoogle في صفحة الدخول",
+        "hash": "3ff6e3e",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "motion",
+        "text": "page transitions, animated backgrounds and new themes",
+        "ar": "انتقالات بين الصفحات وخلفيات متحركة وثيمات جديدة",
+        "hash": "f46589f",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "db",
+        "text": "track the sign up method and the last sign in",
+        "ar": "تتبع طريقة التسجيل وآخر دخول",
+        "hash": "8b258d7",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "server",
+        "text": "create tables and the session secret on first request",
+        "ar": "إنشاء الجداول وسر الجلسات تلقائياً عند أول طلب",
+        "hash": "de12842",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "auth",
+        "text": "sign in and sign up with GitHub and Google",
+        "ar": "تسجيل الدخول والتسجيل عبر GitHub وGoogle",
+        "hash": "ca18bdc",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "mail",
+        "text": "keep sign up working when the email service fails",
+        "ar": "استمرار التسجيل حتى عند تعطل خدمة البريد",
+        "hash": "f82d53b",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "admin",
+        "text": "users list with sign up method, counts and removal",
+        "ar": "قائمة المستخدمين مع طريقة التسجيل والإحصائيات والحذف",
+        "hash": "307984e",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.6.1",
     "date": "2026-12-20",
     "entries": [
