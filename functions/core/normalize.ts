@@ -294,45 +294,61 @@ const looksLikePerson = (record: any): boolean =>
   numeric(field(record, ...ID_KEYS)) > 0 &&
   text(field(record, ...NAME_KEYS)) !== '';
 
-const collectPeople = (node: any, key: string, depth: number, out: any[]): void => {
-  if (depth > 5 || !node || typeof node !== 'object') return;
+const walk = (node: any, key: string, depth: number, visit: (key: string, list: any[]) => void): void => {
+  if (depth > 6 || !node || typeof node !== 'object') return;
   if (Array.isArray(node)) {
-    if (PERSON_KEY.test(key)) {
-      for (const entry of node) if (looksLikePerson(entry)) out.push(entry);
-    }
-    for (const entry of node) collectPeople(entry, key, depth + 1, out);
+    visit(key, node);
+    for (const entry of node) walk(entry, key, depth + 1, visit);
     return;
   }
-  for (const name of Object.keys(node)) collectPeople(node[name], name, depth + 1, out);
+  for (const name of Object.keys(node)) walk(node[name], name, depth + 1, visit);
+};
+
+const collectPeople = (node: any): any[] => {
+  const out: any[] = [];
+  walk(node, '', 0, (key, list) => {
+    if (!PERSON_KEY.test(key)) return;
+    for (const entry of list) if (looksLikePerson(entry)) out.push(entry);
+  });
+  return out;
+};
+
+const namesFor = (data: any, pattern: RegExp): Map<number, string> => {
+  const out = new Map<number, string>();
+  walk(data, '', 0, (key, list) => {
+    if (!pattern.test(key)) return;
+    for (const entry of list) {
+      const id = numeric(field(entry, 'id', 'competitorid', 'countryid'));
+      const name = text(field(entry, 'name', 'shortname', 'longname'));
+      if (id && name && !out.has(id)) out.set(id, name);
+    }
+  });
+  return out;
 };
 
 const teamOf = (record: any): { id: number; name: string } => {
   const nested = field(record, 'club', 'team', 'competitor', 'currentclub', 'currentteam');
-  const id = numeric(
-    field(record, 'clubid', 'teamid', 'competitorid', 'currentclubid', 'currentteamid') ??
-      field(nested, 'id', 'competitorid'),
-  );
-  const name = text(
-    field(record, 'clubname', 'teamname', 'competitorname', 'currentclubname') ?? nested,
-  );
-  return { id, name };
+  const direct = field(record, 'clubid', 'teamid', 'competitorid', 'currentclubid', 'currentteamid');
+  const id = numeric(direct ?? (typeof nested === 'object' ? field(nested, 'id') : nested));
+  const named = field(record, 'clubname', 'teamname', 'competitorname', 'currentclubname');
+  return { id, name: text(named ?? (typeof nested === 'object' ? nested : '')) };
 };
 
 const POSITION_LABELS: Record<number, string> = { 1: 'gk', 2: 'df', 3: 'mf', 4: 'fw' };
 
 const positionOf = (record: any): { label: string; role: string } => {
   const raw = field(record, 'positionname', 'position', 'positiontitle', 'role');
-  const label = typeof raw === 'string' && Number.isNaN(Number(raw)) ? raw.trim() : text(field(raw, 'name'));
+  const label =
+    typeof raw === 'string' && Number.isNaN(Number(raw)) ? raw.trim() : text(field(raw, 'name'));
   const code = numeric(typeof raw === 'object' ? field(raw, 'id') : raw);
   return { label, role: POSITION_LABELS[code] || '' };
 };
 
 export function shapePlayerHits(data: any) {
-  const found: any[] = [];
-  collectPeople(data, '', 0, found);
+  const clubs = namesFor(data, /competitor|club|team/i);
   const seen = new Set<number>();
   const hits = [];
-  for (const record of found) {
+  for (const record of collectPeople(data)) {
     const id = numeric(field(record, ...ID_KEYS));
     if (!id || seen.has(id)) continue;
     seen.add(id);
@@ -341,7 +357,7 @@ export function shapePlayerHits(data: any) {
     hits.push({
       id,
       name: text(field(record, ...NAME_KEYS)),
-      team: team.name,
+      team: team.name || clubs.get(team.id) || '',
       teamId: team.id,
       position: position.label,
       role: position.role,
@@ -351,27 +367,51 @@ export function shapePlayerHits(data: any) {
   return hits.slice(0, 40);
 }
 
-const PAIR_KEY = /stat|detail|propert|fact|info|season|career|honor/i;
+const labelOf = (entry: any): string =>
+  text(field(entry, 'name', 'title', 'label', 'typename', 'statname', 'text'));
 
-const collectPairs = (record: any): Array<{ label: string; value: string }> => {
+const seasonStats = (record: any, data: any): Array<{ label: string; value: string }> => {
+  const types = new Map<number, string>();
+  walk(data, '', 0, (key, list) => {
+    if (!/statistictypes?$/i.test(key)) return;
+    for (const entry of list) {
+      const id = numeric(field(entry, 'id'));
+      const name = labelOf(entry);
+      if (id && name) types.set(id, name);
+    }
+  });
+  const blocks = field(record, 'stats', 'statistics');
+  const rows = Array.isArray(blocks) ? field(blocks[0], 'stats', 'statistics') : null;
   const out: Array<{ label: string; value: string }> = [];
   const seen = new Set<string>();
-  for (const key of Object.keys(record || {})) {
-    if (!PAIR_KEY.test(key) || !Array.isArray(record[key])) continue;
-    for (const entry of record[key]) {
-      const label = text(field(entry, 'name', 'title', 'label', 'typename', 'statname'));
-      const value = text(field(entry, 'value', 'val', 'displayvalue', 'text'));
-      if (!label || !value || seen.has(label)) continue;
-      seen.add(label);
-      out.push({ label, value });
-    }
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const label = types.get(numeric(field(row, 't', 'type', 'typeid'))) || labelOf(row);
+    const value = text(field(row, 'v', 'value', 'val'));
+    if (!label || !value || seen.has(label)) continue;
+    seen.add(label);
+    out.push({ label, value });
   }
   return out.slice(0, 40);
 };
 
+const trophyList = (record: any): Array<{ label: string; value: string }> => {
+  const holder = field(record, 'trophies');
+  const categories = Array.isArray(holder) ? holder : field(holder, 'categories');
+  const totals = new Map<string, number>();
+  for (const category of Array.isArray(categories) ? categories : []) {
+    const inner = field(category, 'trophies');
+    for (const trophy of Array.isArray(inner) ? inner : []) {
+      const count = numeric(field(trophy, 'num', 'count')) || 1;
+      const name = labelOf(trophy) || labelOf(category);
+      if (name) totals.set(name, (totals.get(name) || 0) + count);
+    }
+  }
+  return [...totals.entries()].slice(0, 30).map(([label, value]) => ({ label, value: String(value) }));
+};
+
 const dateOnly = (value: unknown): string => {
   const raw = text(value);
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw) || /^(\d{2})-(\d{2})-(\d{4})/.exec(raw);
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw) || /^(\d{2})[-/](\d{2})[-/](\d{4})/.exec(raw);
   if (!match) return '';
   return match[1].length === 4
     ? `${match[1]}-${match[2]}-${match[3]}`
@@ -384,37 +424,53 @@ const unitValue = (value: unknown, unit: string): string => {
   return /^\d+(\.\d+)?$/.test(raw) ? `${raw} ${unit}` : raw;
 };
 
+const footOf = (value: unknown): string => {
+  const raw = text(value);
+  if (raw === '1') return 'left';
+  if (raw === '2') return 'right';
+  if (raw === '3') return 'both';
+  return /^\d+$/.test(raw) ? '' : raw;
+};
+
 export function shapePlayerProfile(data: any, wanted: number) {
-  const pool: any[] = [];
-  collectPeople(data, '', 0, pool);
-  const direct = [data?.Athlete, data?.athlete, data?.Player, data?.player, data?.Data, data].filter(
+  const direct = [data?.Athlete, data?.athlete, data?.Player, data?.player, data].filter(
     looksLikePerson,
   );
-  const record = [...pool, ...direct].find(
+  const record = [...collectPeople(data), ...direct].find(
     (entry) => numeric(field(entry, ...ID_KEYS)) === wanted,
   );
   if (!record) return null;
+  const clubs = namesFor(data, /competitor|club|team/i);
+  const countries = namesFor(data, /countr/i);
   const team = teamOf(record);
   const position = positionOf(record);
   const countryField = field(record, 'nationality', 'country');
-  const pairs = collectPairs(record);
+  const countryId = numeric(
+    field(record, 'nationalityid', 'countryid') ??
+      (typeof countryField === 'object' ? field(countryField, 'id') : null),
+  );
+  const own = seasonStats(record, data);
   return {
     id: wanted,
     name: text(field(record, ...NAME_KEYS)),
-    team: team.name,
+    team: team.name || clubs.get(team.id) || '',
     teamId: team.id,
     position: position.label,
     role: position.role,
     number: field(record, 'jerseynum', 'jerseynumber', 'shirtnumber', 'number') ?? null,
-    countryId: numeric(field(record, 'nationalityid', 'countryid') ?? field(countryField, 'id')),
-    country: text(field(record, 'nationalityname', 'countryname') ?? countryField),
+    countryId,
+    country:
+      text(field(record, 'nationalityname', 'countryname') ?? countryField) ||
+      countries.get(countryId) ||
+      '',
     age: numeric(field(record, 'age')),
     birth: dateOnly(field(record, 'birthdate', 'birthday', 'dateofbirth', 'dob')),
     height: unitValue(field(record, 'height'), 'cm'),
     weight: unitValue(field(record, 'weight'), 'kg'),
-    foot: text(field(record, 'preferredfoot', 'foot', 'strongfoot')),
-    value: text(field(record, 'marketvalue', 'value', 'transfervalue')),
-    contract: dateOnly(field(record, 'contractuntil', 'contractend', 'contractexpiry')),
-    stats: pairs,
+    foot: footOf(field(record, 'foot', 'preferredfoot', 'strongfoot')),
+    value: text(field(record, 'marketvalue', 'marketvaluedisplay', 'transfervalue')),
+    contract: dateOnly(field(record, 'contractuntil', 'contractend', 'contractexpiry', 'contract')),
+    stats: own,
+    trophies: trophyList(record),
   };
 }

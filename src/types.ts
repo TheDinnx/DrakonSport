@@ -113,6 +113,7 @@ export interface PlayerProfile {
   value: string;
   contract: string;
   stats: { label: string; value: string }[];
+  trophies: { label: string; value: string }[];
 }
 
 export interface Channel {

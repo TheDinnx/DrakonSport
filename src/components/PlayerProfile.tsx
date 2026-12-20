@@ -40,7 +40,8 @@ export function PlayerProfile({ id }: { id: number }) {
   add(t.players.birth, data?.birth ? formatDate(data.birth, lang) : '');
   add(t.players.height, data?.height);
   add(t.players.weight, data?.weight);
-  add(t.players.foot, data?.foot);
+  const foot = data?.foot || '';
+  add(t.players.foot, foot === 'left' || foot === 'right' || foot === 'both' ? t.players[foot] : foot);
   add(t.players.value, data?.value);
   add(t.players.contract, data?.contract ? formatDate(data.contract, lang) : '');
 
@@ -105,7 +106,20 @@ export function PlayerProfile({ id }: { id: number }) {
           </dl>
         </section>
       ) : null}
-      {!data || (facts.length === 0 && data.stats.length === 0) ? (
+      {data && data.trophies.length > 0 ? (
+        <section>
+          <h3>{t.players.trophies}</h3>
+          <dl className="facts-grid">
+            {data.trophies.map((item, index) => (
+              <div key={`${item.label}-${index}`}>
+                <dt>{item.label}</dt>
+                <dd dir="ltr">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
+      {!data || (facts.length === 0 && data.stats.length === 0 && data.trophies.length === 0) ? (
         <p className="muted profile-note">{t.players.missing}</p>
       ) : null}
     </article>

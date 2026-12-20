@@ -19,7 +19,7 @@ export async function pull<T = any>(
   extra: Record<string, string> = {},
   lean = false,
 ): Promise<T> {
-  const base = origin(env.DATA_ORIGIN);
+  const bases = [origin(env.DATA_ORIGIN), origin(env.DATA_ORIGIN_FALLBACK)].filter(Boolean);
   const full = baseQuery(env, lang);
   const query = lean
     ? new URLSearchParams({
@@ -30,29 +30,31 @@ export async function pull<T = any>(
       })
     : full;
   for (const [key, value] of Object.entries(extra)) query.set(key, value);
-  const headers: Record<string, string> = {
-    Accept: 'application/json',
-    'Accept-Language': lang,
-    Referer: `${base}/`,
-  };
-  if (env.UPSTREAM_UA) headers['User-Agent'] = env.UPSTREAM_UA;
-  const target = `${base}/${path}?${query.toString()}`;
-  let response: Response | null = null;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      response = await fetch(target, {
-        headers,
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-        cf: { cacheTtlByStatus: { '200-299': 10, '300-599': 0 }, cacheEverything: true },
-      } as RequestInit);
-      if (response.status < 500) break;
-    } catch {
-      response = null;
+  let failure = 0;
+  for (const base of bases) {
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      'Accept-Language': lang,
+      Referer: `${base}/`,
+    };
+    if (env.UPSTREAM_UA) headers['User-Agent'] = env.UPSTREAM_UA;
+    const target = `${base}/${path}?${query.toString()}`;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const response = await fetch(target, {
+          headers,
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+          cf: { cacheTtlByStatus: { '200-299': 10, '300-599': 0 }, cacheEverything: true },
+        } as RequestInit);
+        if (response.ok) return (await response.json()) as T;
+        failure = response.status;
+        if (response.status < 500) break;
+      } catch {
+        failure = 0;
+      }
     }
   }
-  if (!response) throw new UpstreamError(0);
-  if (!response.ok) throw new UpstreamError(response.status);
-  return (await response.json()) as T;
+  throw new UpstreamError(failure);
 }
 
 const MEDIA_KINDS: Record<string, string> = {
@@ -131,7 +133,11 @@ export async function pullRawMedia(env: Env, encodedPath: string): Promise<Respo
       const remote = safeRemote(decoded);
       if (!remote) return null;
       const response = await fetch(remote.href, {
-        headers: { Accept: 'image/avif,image/webp,image/png,image/jpeg', Referer: `${remote.origin}/` },
+        headers: {
+          Accept: 'image/avif,image/webp,image/png,image/jpeg',
+          Referer: `${origin(env.DATA_ORIGIN) || remote.origin}/`,
+          'User-Agent': env.UPSTREAM_UA || 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36',
+        },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       const type = response.headers.get('Content-Type') || '';
@@ -157,26 +163,3 @@ export const mediaToken = (env: Env, url: unknown): string | null => {
   const full = value.startsWith('//') ? `https:${value}` : value.replace(/^http:\/\//i, 'https://');
   return safeRemote(full) ? encodeToken(full) : null;
 };
-
-export async function pullFirst<T>(
-  env: Env,
-  lang: Lang,
-  plans: Array<[string, Record<string, string>]>,
-  accept: (data: any) => T | null,
-): Promise<T | null> {
-  try {
-    return await Promise.any(
-      plans.map(async ([path, extra]) => {
-        const data = await pull<any>(env, path, lang, extra);
-        const shaped = accept(data);
-        if (shaped === null) throw new Error('unusable');
-        return shaped;
-      }),
-    );
-  } catch {
-    return null;
-  }
-}
-
-export const aliases = (value: string, names: string[]): Record<string, string> =>
-  Object.fromEntries(names.map((name) => [name, value]));
