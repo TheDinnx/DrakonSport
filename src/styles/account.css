@@ -215,3 +215,161 @@ a.btn {
   align-items: center;
   gap: 12px;
 }
+
+.acct {
+  display: grid;
+  gap: 16px;
+  width: min(860px, 100%);
+  margin-inline: auto;
+  padding: 20px 14px 40px;
+  overflow-y: auto;
+}
+
+.acct-card {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  background: var(--ink-1);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.acct-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.acct-title {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+
+.acct-title h1,
+.acct-title h2 {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.acct-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avatar {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border: 2px solid var(--line-2);
+  border-radius: 50%;
+}
+
+.avatar-ph {
+  display: grid;
+  place-items: center;
+  background: var(--ink-3);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.chips .avatar {
+  width: 22px;
+  height: 22px;
+  border-width: 1px;
+  font-size: 11px;
+}
+
+.repo-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+
+.repo-list li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--ink-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.twofa {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  text-align: center;
+}
+
+.twofa > * {
+  max-width: 100%;
+}
+
+.twofa h1 {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.twofa .field {
+  width: 100%;
+  text-align: start;
+}
+
+.twofa-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.twofa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.qr {
+  width: min(230px, 70vw);
+  height: auto;
+  border-radius: 12px;
+}
+
+.secret {
+  padding: 8px 12px;
+  background: var(--ink-0);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+.codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  list-style: none;
+}
+
+.codes li {
+  padding: 10px;
+  background: var(--ink-0);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}

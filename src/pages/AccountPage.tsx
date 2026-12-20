@@ -1,14 +1,16 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { AccountProfile } from '../components/AccountProfile';
+import { TwoFactorSetup } from '../components/TwoFactor';
 import { GithubMark, GoogleMark } from '../components/Icon';
 import { useApp } from '../i18n';
 import { post, useAuth } from '../lib/auth';
 import { go, useRoute } from '../lib/router';
 
-type Mode = 'signin' | 'signup' | 'verify' | 'forgot' | 'reset';
+type Mode = 'signin' | 'signup' | 'verify' | 'forgot' | 'reset' | 'twofa';
 
 export function AccountPage() {
   const { t, lang } = useApp();
-  const { user, admin, refresh, signOut } = useAuth();
+  const { user, refresh } = useAuth();
   const route = useRoute();
   const [mode, setMode] = useState<Mode>('signin');
   const [email, setEmail] = useState('');
@@ -18,31 +20,34 @@ export function AccountPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
+  const [challenge, setChallenge] = useState('');
+  const [second, setSecond] = useState('');
+  const [offer, setOffer] = useState(false);
+
+  useEffect(() => {
+    if (!user && route.name === 'account' && route.param === '2fa') setMode('twofa');
+  }, [user, route.name, route.param]);
 
   if (user) {
-    return (
-      <div className="auth">
-        <div className="auth-card">
-          <h1>{user.name}</h1>
-          <p className="muted">
-            {t.auth.signedAs} {user.email}
-          </p>
-          {admin ? (
-            <button type="button" className="btn btn-wide" onClick={() => go('admin')}>
-              {t.nav.admin}
-            </button>
-          ) : null}
-          <button type="button" className="btn btn-wide" onClick={() => signOut()}>
-            {t.auth.signOut}
-          </button>
+    if (offer) {
+      const leave = () => {
+        setOffer(false);
+        go('scores');
+      };
+      return (
+        <div className="auth">
+          <div className="auth-card">
+            <TwoFactorSetup onDone={leave} onSkip={leave} />
+          </div>
         </div>
-      </div>
-    );
+      );
+    }
+    return <AccountProfile />;
   }
 
   const fail = (code: string | undefined) => {
     const table = t.auth.errors as Record<string, string>;
-    setError(table[code || 'generic'] || t.auth.errors.generic);
+    setError(table[code || 'generic'] || `${t.auth.errors.generic} (${code})`);
   };
 
   const run = async (path: string, body: Record<string, unknown>, onOk: (d: any) => void) => {
@@ -67,14 +72,33 @@ export function AccountPage() {
     go('scores');
   };
 
+  const finishNew = async () => {
+    setOffer(true);
+    await refresh();
+    setPassword('');
+    setCode('');
+  };
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (mode === 'signin') {
-      run('/api/auth/login', { password }, (d) => (d.needsVerify ? setMode('verify') : finish()));
+    if (mode === 'twofa') {
+      run('/api/auth/2fa/login', { challenge, code: second }, finish);
+    } else if (mode === 'signin') {
+      run('/api/auth/login', { password }, (d) => {
+        if (d.needs2fa) {
+          setChallenge(d.challenge || '');
+          setSecond('');
+          setMode('twofa');
+        } else if (d.needsVerify) {
+          setMode('verify');
+        } else {
+          finish();
+        }
+      });
     } else if (mode === 'signup') {
-      run('/api/auth/signup', { password, name }, (d) => (d.verified ? finish() : setMode('verify')));
+      run('/api/auth/signup', { password, name }, (d) => (d.verified ? finishNew() : setMode('verify')));
     } else if (mode === 'verify') {
-      run('/api/auth/verify', { code }, finish);
+      run('/api/auth/verify', { code }, finishNew);
     } else if (mode === 'forgot') {
       run('/api/auth/forgot', {}, () => setMode('reset'));
     } else {
@@ -94,7 +118,9 @@ export function AccountPage() {
         ? t.auth.signUp
         : mode === 'verify'
           ? t.auth.verifyTitle
-          : t.auth.resetTitle;
+          : mode === 'twofa'
+            ? t.auth.twofa.promptTitle
+            : t.auth.resetTitle;
 
   const needsCode = mode === 'verify' || mode === 'reset';
   const oauthNotes = t.auth.oauth as Record<string, string>;
@@ -110,6 +136,7 @@ export function AccountPage() {
           </p>
         ) : null}
         {mode === 'forgot' ? <p className="muted">{t.auth.resetBody}</p> : null}
+        {mode === 'twofa' ? <p className="muted">{t.auth.twofa.promptBody}</p> : null}
         {shownError ? (
           <div className="notice" data-tone="error" role="alert">
             {shownError}
@@ -147,6 +174,19 @@ export function AccountPage() {
           </label>
         ) : null}
 
+        {mode === 'twofa' ? (
+          <label className="field">
+            <span>{t.auth.twofa.promptLabel}</span>
+            <input
+              className="code-input"
+              dir="ltr"
+              value={second}
+              onChange={(e) => setSecond(e.target.value.replace(/[^0-9a-fA-F-]/g, '').slice(0, 17))}
+              autoComplete="one-time-code"
+              autoFocus
+            />
+          </label>
+        ) : (
         <label className="field">
           <span>{t.auth.email}</span>
           <input
@@ -159,6 +199,7 @@ export function AccountPage() {
             readOnly={needsCode}
           />
         </label>
+        )}
 
         {needsCode ? (
           <label className="field">
@@ -201,7 +242,9 @@ export function AccountPage() {
                   ? t.auth.verify
                   : mode === 'forgot'
                     ? t.auth.sendCode
-                    : t.auth.resetDone}
+                    : mode === 'twofa'
+                      ? t.auth.twofa.confirm
+                      : t.auth.resetDone}
         </button>
 
         {needsCode ? (
@@ -210,7 +253,7 @@ export function AccountPage() {
           </button>
         ) : null}
 
-        {mode === 'signin' ? (
+        {mode === 'twofa' ? null : mode === 'signin' ? (
           <>
             <button type="button" className="link" onClick={() => setMode('forgot')}>
               {t.auth.forgot}
