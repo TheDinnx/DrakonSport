@@ -6,7 +6,10 @@ CREATE TABLE IF NOT EXISTS users (
   verified INTEGER NOT NULL DEFAULT 0,
   created INTEGER NOT NULL,
   provider TEXT NOT NULL DEFAULT 'email',
-  last_login INTEGER NOT NULL DEFAULT 0
+  last_login INTEGER NOT NULL DEFAULT 0,
+  totp_secret TEXT NOT NULL DEFAULT '',
+  totp_enabled INTEGER NOT NULL DEFAULT 0,
+  totp_last INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS codes (
@@ -48,6 +51,28 @@ CREATE TABLE IF NOT EXISTS channels (
   sort INTEGER NOT NULL DEFAULT 0,
   enabled INTEGER NOT NULL DEFAULT 1,
   created INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS user_profiles (
+  user_id TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  data TEXT NOT NULL,
+  updated INTEGER NOT NULL,
+  PRIMARY KEY (user_id, provider)
+);
+
+CREATE TABLE IF NOT EXISTS recovery_codes (
+  user_id TEXT NOT NULL,
+  hash TEXT NOT NULL,
+  used INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, hash)
+);
+
+CREATE TABLE IF NOT EXISTS challenges (
+  hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  expires INTEGER NOT NULL,
+  tries INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS vault (
