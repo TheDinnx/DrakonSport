@@ -268,7 +268,7 @@ html[dir='rtl'] .flip {
 
 .match {
   display: grid;
-  grid-template-columns: 68px minmax(0, 1fr);
+  grid-template-columns: 92px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
@@ -309,8 +309,15 @@ html[dir='rtl'] .match[data-live='true'] {
   );
 }
 
+.match-time {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
 .match-status {
   justify-self: start;
+  white-space: nowrap;
   padding: 5px 10px;
   background: var(--ink-3);
   border-radius: 999px;

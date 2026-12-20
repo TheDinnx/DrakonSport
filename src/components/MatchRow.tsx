@@ -33,11 +33,13 @@ export function MatchRow({ game, selected }: Props) {
       href={href('scores', String(game.id))}
       aria-current={selected ? 'true' : undefined}
     >
-      <span className="match-status" data-live={live} dir="ltr">
-        {status}
+      <span className="match-time">
+        <span className="match-status" data-live={live} dir="ltr">
+          {status}
+        </span>
         {game.channels.length > 0 ? (
           <span className="tv-mark" aria-label={t.scores.tv}>
-            <Icon name="watch" size={13} />
+            <Icon name="watch" size={14} />
           </span>
         ) : null}
       </span>

@@ -462,3 +462,37 @@
   object-fit: cover;
   object-position: center top;
 }
+
+.group-name {
+  margin: 16px 4px 8px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tv-mark {
+  display: inline-grid;
+  place-items: center;
+  color: var(--accent-strong);
+}
+
+.mc-tv {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 24px;
+  background: var(--ink-1);
+  border-block-end: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.mc-channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  background: var(--ink-2);
+  border-radius: 999px;
+  font-weight: 600;
+}
