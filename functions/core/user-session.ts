@@ -5,6 +5,7 @@ export interface User {
   id: string;
   email: string;
   name: string;
+  twoFactor: boolean;
 }
 
 const COOKIE = '__Host-ds';
@@ -50,11 +51,11 @@ export async function currentUser(env: Env, request: Request): Promise<User | nu
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
   const now = Math.floor(Date.now() / 1000);
   const row = await env.DB.prepare(
-    `SELECT u.id, u.email, u.name FROM sessions s JOIN users u ON u.id = s.user_id
+    `SELECT u.id, u.email, u.name, u.totp_enabled FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.hash = ? AND s.expires > ? AND u.verified = 1`,
   )
     .bind(await hashToken(env, token), now)
-    .first<{ id: string; email: string; name: string }>();
+    .first<{ id: string; email: string; name: string; totp_enabled: number }>();
   if (!row) return null;
-  return { id: row.id, email: row.email, name: row.name };
+  return { id: row.id, email: row.email, name: row.name, twoFactor: row.totp_enabled === 1 };
 }
