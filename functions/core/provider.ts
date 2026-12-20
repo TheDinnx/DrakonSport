@@ -63,6 +63,7 @@ const MEDIA_KINDS: Record<string, string> = {
   player: 'Athletes',
   venue: 'Venues',
   country: 'Countries',
+  broadcaster: 'Broadcasters',
 };
 
 export async function pullTable<T = any>(env: Env, lang: Lang, comp: string): Promise<T> {

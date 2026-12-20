@@ -14,6 +14,7 @@ export interface Fixture {
   leagueId: number;
   league: string;
   start: string | null;
+  channels: Array<{ id: number; name: string }>;
   status: Status;
   clock: string;
   home: Side;
@@ -40,6 +41,20 @@ const isFinished = (g: any): boolean =>
 const isLive = (g: any): boolean =>
   !isFinished(g) && (g.Active === true || g.StatusGroup === 2 || [10, 11, 12, 15].includes(g.STID));
 
+const channelsOf = (g: any): Array<{ id: number; name: string }> => {
+  const holder = [g?.TVNetworks, g?.TVs, g?.Broadcasters].find((list) => Array.isArray(list) && list.length);
+  const out: Array<{ id: number; name: string }> = [];
+  const seen = new Set<number>();
+  for (const entry of holder || []) {
+    const id = Number(entry?.ID ?? entry?.id ?? entry?.TVID ?? 0);
+    const name = String(entry?.Name ?? entry?.name ?? entry?.TVName ?? '').trim();
+    if (!id || !name || seen.has(id)) continue;
+    seen.add(id);
+    out.push({ id, name });
+  }
+  return out.slice(0, 4);
+};
+
 export function shapeFixture(g: any, leagues: Map<number, string>, offset: string): Fixture {
   const comps: any[] = g.Comps || [];
   const swapped = (g.HomeAwayTeamOrder ?? 1) === 2;
@@ -59,6 +74,7 @@ export function shapeFixture(g: any, leagues: Map<number, string>, offset: strin
     leagueId: g.Comp,
     league: leagues.get(g.Comp) || '',
     start: toIso(g.STime, offset),
+    channels: channelsOf(g),
     status,
     clock,
     home: {
@@ -175,10 +191,8 @@ export function shapeMatch(payload: any, env: Env) {
   return { fixture, venue, events, lineups, stats: stats.filter((s) => s.label), forecast };
 }
 
-export function shapeTable(data: any) {
-  const filled = (data?.Tables || []).find((table: any) => table?.TableRows?.length);
-  const rows: any[] = filled?.TableRows || [];
-  return rows
+const tableRows = (rows: any[]) =>
+  rows
     .map((row) => ({
       rank: row.Position || 0,
       teamId: row.Competitor?.ID || 0,
@@ -191,7 +205,20 @@ export function shapeTable(data: any) {
       diff: row.Ratio || 0,
       points: row.Points || 0,
     }))
-    .sort((a, b) => a.rank - b.rank);
+    .sort((x, y) => x.rank - y.rank);
+
+export function shapeTable(data: any) {
+  const filled = (data?.Tables || []).find((table: any) => table?.TableRows?.length);
+  return tableRows(filled?.TableRows || []);
+}
+
+export function shapeGroups(data: any) {
+  return (data?.Tables || [])
+    .filter((table: any) => table?.TableRows?.length)
+    .map((table: any, index: number) => ({
+      name: String(table.Name || table.GroupName || table.Title || table.Group || '').trim() || String(index + 1),
+      rows: tableRows(table.TableRows),
+    }));
 }
 
 const IMAGE_KEY = /image|img|thumb|photo|pic|cover/i;

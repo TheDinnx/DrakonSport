@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import App from './app/App';
 import { AppProvider } from './i18n';
 import { AuthProvider } from './lib/auth';
+import { loadGeo } from './lib/geo';
 import { loadSettings } from './lib/storage';
 import { applySeasonIcon } from './lib/season';
 import { applyTheme } from './lib/themes';
@@ -14,6 +15,8 @@ import './styles/index.css';
 const initial = loadSettings();
 applyTheme(initial.theme, initial.accent);
 applySeasonIcon();
+
+await loadGeo();
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

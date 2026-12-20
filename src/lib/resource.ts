@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Lang } from '../types';
+import { geoCountry } from './geo';
 
 export interface Resource<T> {
   data: T | null;
@@ -13,6 +14,7 @@ const store = new Map<string, unknown>();
 
 export const endpoint = (path: string, lang: Lang, query: Record<string, string> = {}): string => {
   const params = new URLSearchParams({ ...query, lang });
+  if (geoCountry()) params.set('uc', geoCountry());
   return `/api/${path}?${params.toString()}`;
 };
 

@@ -3,6 +3,7 @@ import { baseQuery, parseLang } from '../core/env';
 import {
   leagueMap,
   shapeFixture,
+  shapeGroups,
   shapeMatch,
   shapeNews,
   shapeBoom,
@@ -59,8 +60,16 @@ const dayParam = (value: string | null): string => {
   return `${pad(now.getUTCDate())}-${pad(now.getUTCMonth() + 1)}-${now.getUTCFullYear()}`;
 };
 
-async function route(request: Request, env: Env, segments: string[]): Promise<Response> {
+const COUNTRY_IDS: Record<string, string> = {
+  IQ: '114', SA: '122', EG: '131', KW: '126', AE: '124', DZ: '109', MA: '110', QA: '115',
+  BH: '116', OM: '117', TN: '135', JO: '118', YE: '123', SY: '122', PS: '122', LB: '11',
+  LY: '161', US: '1', GB: '2', FR: '4', DE: '3', ES: '5', IT: '6', BR: '8', AR: '9', TR: '14',
+};
+
+async function route(request: Request, baseEnv: Env, segments: string[]): Promise<Response> {
   const url = new URL(request.url);
+  const asked = url.searchParams.get('uc') || '';
+  const env: Env = /^\d{1,4}$/.test(asked) ? { ...baseEnv, SOURCE_COUNTRY_ID: asked } : baseEnv;
   const lang = parseLang(url.searchParams.get('lang'));
   const offset = env.SOURCE_UTC_OFFSET || '+03:00';
 
@@ -81,6 +90,19 @@ async function route(request: Request, env: Env, segments: string[]): Promise<Re
 
   if (segments[0] !== 'v1') return fail(404, 'not_found');
   const name = segments[1];
+
+  if (name === 'geo') {
+    const code = String((request as Request & { cf?: { country?: string } }).cf?.country || '');
+    return new Response(
+      JSON.stringify({ country: code, uc: COUNTRY_IDS[code] || baseEnv.SOURCE_COUNTRY_ID || '114' }),
+      {
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'private, no-store',
+        },
+      },
+    );
+  }
 
   if (name === 'health') {
     const report: Record<string, unknown> = {
@@ -240,7 +262,13 @@ async function route(request: Request, env: Env, segments: string[]): Promise<Re
       .map((g) => shapeFixture(g, leagues, offset))
       .sort((a, b) => String(a.start).localeCompare(String(b.start)));
     return json(
-      { id: Number(id), name: leagues.get(Number(id)) || '', rows: shapeTable(table), games: fixtures },
+      {
+        id: Number(id),
+        name: leagues.get(Number(id)) || '',
+        rows: shapeTable(table),
+        groups: shapeGroups(table),
+        games: fixtures,
+      },
       120,
     );
   }
