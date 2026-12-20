@@ -130,6 +130,19 @@ export async function pullRawMedia(env: Env, encodedPath: string): Promise<Respo
   const base = origin(env.MEDIA_ORIGIN);
   try {
     const decoded = atob(encodedPath.replace(/-/g, '+').replace(/_/g, '/'));
+    if (decoded.startsWith('~https://')) {
+      const remote = safeRemote(decoded.slice(1));
+      if (!remote) return null;
+      const response = await fetch(remote.href, {
+        headers: {
+          Accept: 'image/avif,image/webp,image/png,image/jpeg',
+          'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36',
+        },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      const type = response.headers.get('Content-Type') || '';
+      return response.ok && type.startsWith('image/') ? response : null;
+    }
     if (decoded.startsWith('https://')) {
       const remote = safeRemote(decoded);
       if (!remote) return null;
@@ -154,6 +167,11 @@ export async function pullRawMedia(env: Env, encodedPath: string): Promise<Respo
 
 const encodeToken = (value: string): string =>
   btoa(value).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+export const plainToken = (_env: Env, url: unknown): string | null => {
+  if (typeof url !== 'string' || !safeRemote(url)) return null;
+  return encodeToken(`~${url}`);
+};
 
 export const mediaToken = (env: Env, url: unknown): string | null => {
   if (typeof url !== 'string' || !url) return null;
