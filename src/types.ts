@@ -82,6 +82,8 @@ export interface NewsItem {
   summary: string;
   source: string;
   published: string;
+  publishedAt: string | null;
+  body: string;
   image: string | null;
   url: string | null;
 }
@@ -201,6 +203,7 @@ export interface Transfer {
   price: string;
   status: string;
   time: string;
+  at: string | null;
 }
 
 export interface Highlight {

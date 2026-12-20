@@ -67,3 +67,11 @@ export const countdown = (iso: string | null, now: number, lang: Lang): string |
     unitDisplay: 'long',
   }).format(value);
 };
+
+export const formatStamp = (iso: string | null, lang: Lang, clock: '24' | '12'): string => {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const day = dayKey(date);
+  return `${formatDate(day, lang)} · ${formatTime(iso, lang, clock)}`;
+};

@@ -3,7 +3,7 @@ import { Crest } from '../components/Crest';
 import { StoryList } from '../components/NewsList';
 import { Empty, Failed, Loading } from '../components/StatusView';
 import { useApp } from '../i18n';
-import { formatDate } from '../lib/format';
+import { formatDate, formatStamp } from '../lib/format';
 import { endpoint, useResource } from '../lib/resource';
 import { href } from '../lib/router';
 import type { Highlight, NewsItem, Transfer } from '../types';
@@ -25,7 +25,7 @@ function Articles({ path }: { path: string }) {
 }
 
 function Transfers() {
-  const { lang, t } = useApp();
+  const { lang, settings, t } = useApp();
   const { data, loading, failed, status, reload } = useResource<{ items: Transfer[] }>(
     endpoint('v1/transfers', lang),
     { poll: 300000 },
@@ -44,7 +44,7 @@ function Transfers() {
             <Crest kind="player" id={item.athleteId} name={item.player} size={46} source={160} />
             <span>
               <strong>{item.player}</strong>
-              <small className="muted">{[item.status, item.time].filter(Boolean).join(' · ')}</small>
+              <small className="muted">{[item.status, formatStamp(item.at, lang, settings.clock) || item.time].filter(Boolean).join(' · ')}</small>
             </span>
           </a>
           <span className="transfer-flow">

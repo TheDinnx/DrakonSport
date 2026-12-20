@@ -254,10 +254,33 @@ export const firstImage = (item: any): string | null => {
   return null;
 };
 
+const bodyOf = (item: any): string => {
+  for (const key of ['Content', 'Body', 'Text', 'FullText', 'Article', 'Details']) {
+    const value = item?.[key];
+    if (typeof value === 'string' && value.trim()) {
+      return value.replace(/<[^>]*>/g, ' ').replace(/\s+\n/g, '\n').replace(/[ \t]+/g, ' ').trim().slice(0, 6000);
+    }
+  }
+  return '';
+};
+
 const safeLink = (value: unknown): string | null =>
   typeof value === 'string' && /^https?:\/\//i.test(value) ? value : null;
 
-export function shapeNews(data: any, env: Env) {
+const HAS_ZONE = /(Z|[+-]\d{2}:?\d{2})$/;
+
+export const publishedIso = (raw: unknown, offset: string): string | null => {
+  const value = typeof raw === 'string' ? raw.trim() : '';
+  if (!value) return null;
+  if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(value)) {
+    const stamped = value.replace(' ', 'T');
+    const parsed = new Date(HAS_ZONE.test(stamped) ? stamped : `${stamped.slice(0, 19)}${offset}`);
+    return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+  }
+  return toIso(value, offset);
+};
+
+export function shapeNews(data: any, env: Env, offset = '+00:00') {
   const items: any[] = [];
   for (const section of data?.Sections || []) {
     if (Array.isArray(section?.Data?.Items)) items.push(...section.Data.Items);
@@ -273,6 +296,8 @@ export function shapeNews(data: any, env: Env) {
       summary: item.Description || '',
       source: item.SourceName || '',
       published: item.PublishTime || '',
+      publishedAt: publishedIso(item.PublishTime, offset),
+      body: bodyOf(item),
       image: mediaToken(env, firstImage(item)),
       url: safeLink(item.URL ?? item.Url ?? item.Link ?? item.ShareLink ?? item.ShareUrl),
     });
@@ -613,7 +638,7 @@ export function shapeTeam(dashboard: any, news: any, games: any, env: Env, id: n
         }
       : null,
     trophies: trophyList(record).length ? trophyList(record) : trophyList(dashboard),
-    news: shapeNews(news, env).slice(0, 12),
+    news: shapeNews(news, env, offset).slice(0, 12),
     squad: shapeSquad(dashboard),
     groups: shapeGroups(dashboard),
     games: ((games?.Games as any[]) || [])
@@ -622,29 +647,46 @@ export function shapeTeam(dashboard: any, news: any, games: any, env: Env, id: n
   };
 }
 
-export function shapeTransfers(data: any) {
+const personName = (entry: any, athletes: Map<number, string>): string => {
+  const direct = text(
+    field(entry, 'playername', 'playersname', 'athletename', 'playerfullname', 'name', 'sname'),
+  );
+  if (direct) return direct;
+  const nested = field(entry, 'athlete', 'player');
+  if (nested && typeof nested === 'object') {
+    const inner = text(field(nested, 'name', 'shortname'));
+    if (inner) return inner;
+  }
+  return athletes.get(numeric(field(entry, 'athleteid', 'playerid'))) || '';
+};
+
+export function shapeTransfers(data: any, offset = '+00:00') {
   const clubs = namesFor(data, /competitor/i);
+  const athletes = namesFor(data, /athlete|player/i);
   const rows = arraysWith(data, /transfers?$/i, (entry) => entry && typeof entry === 'object');
   const out = [];
-  const seen = new Set<number>();
+  const seen = new Set<string>();
   for (const entry of rows) {
-    const id = numeric(field(entry, 'id'));
-    if (id && seen.has(id)) continue;
-    if (id) seen.add(id);
+    const athleteId = numeric(field(entry, 'athleteid', 'playerid'));
     const from = numeric(field(entry, 'origincompetitorid', 'originid', 'fromid', 'origin'));
     const to = numeric(field(entry, 'targetcompetitorid', 'targetid', 'toid', 'target'));
+    const when = field(entry, 'time', 'date', 'transferdate', 'publishtime');
+    const key = `${numeric(field(entry, 'id'))}-${athleteId}-${from}-${to}-${text(when)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
     out.push({
-      id,
-      athleteId: numeric(field(entry, 'athleteid', 'playerid')),
-      player: text(field(entry, 'playername', 'playersname', 'name')),
+      id: numeric(field(entry, 'id')),
+      athleteId,
+      player: personName(entry, athletes),
       from: { id: from, name: clubs.get(from) || '' },
       to: { id: to, name: clubs.get(to) || '' },
       price: text(field(entry, 'price', 'fee', 'pricetext')),
       status: text(field(entry, 'statustext', 'statusname', 'status')),
-      time: text(field(entry, 'time', 'date', 'transferdate')),
+      time: text(when),
+      at: publishedIso(when, offset),
     });
   }
-  return out.filter((entry) => entry.player).slice(0, 60);
+  return out.filter((entry) => entry.player).slice(0, 120);
 }
 
 const YOUTUBE = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/;
@@ -682,7 +724,7 @@ export function shapeHighlights(data: any, offset: string, env: Env) {
 const clean = (value: string): string =>
   value.replace(/https?:\/\/\S+/g, '').replace(/#\S+/g, '').replace(/\s+/g, ' ').trim();
 
-export function shapeBoom(data: any, env: Env) {
+export function shapeBoom(data: any, env: Env, offset = '+00:00') {
   const rows = arraysWith(data, /news|items/i, (entry) => entry && typeof entry === 'object' && numeric(field(entry, 'id')) > 0);
   const seen = new Set<number>();
   const out = [];
@@ -698,6 +740,8 @@ export function shapeBoom(data: any, env: Env) {
       summary: clean(text(field(entry, 'description'))),
       source: text(field(entry, 'sourcename')),
       published: text(field(entry, 'publishtime', 'pubdate')),
+      publishedAt: publishedIso(field(entry, 'publishtime', 'pubdate'), offset),
+      body: bodyOf(entry),
       image: mediaToken(env, firstImage(entry)),
       url: safeLink(field(entry, 'url', 'link', 'sharelink')),
     });
