@@ -175,8 +175,6 @@ async function validate(name: string, store: Store): Promise<boolean> {
     return result.ok;
   }
   return true;
-  }
-  return true;
 }
 
 export async function ensureKeys(
