@@ -21,6 +21,10 @@
 
 .story-card {
   display: grid;
+  width: 100%;
+  text-align: start;
+  color: inherit;
+  cursor: pointer;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   padding: 14px;
@@ -51,10 +55,17 @@
 }
 
 .story p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
   color: var(--text-2);
   line-height: 1.7;
-  white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.story-card:hover h2 {
+  color: var(--accent-strong);
 }
 
 .story[data-lead] h2 {
