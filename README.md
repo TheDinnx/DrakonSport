@@ -1,6 +1,6 @@
 # Drakon Sport
 
-A live football hub in your pocket. Real-time scores, fixtures and standings, a match center with lineups and stats,
+A live sports hub in your pocket. Football, basketball, tennis and more with real-time scores, fixtures and standings, a match center with lineups and stats,
 news, and live channels. English and Arabic with full right-to-left layout, switchable and animated themes, page
 transitions and seasonal effects like snow. Built on Cloudflare Pages, Functions and D1 with React 19, TypeScript and Bun.
 

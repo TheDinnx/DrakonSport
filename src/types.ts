@@ -11,6 +11,7 @@ export interface Fixture {
   id: number;
   leagueId: number;
   league: string;
+  sport: number;
   start: string | null;
   channels: { id: number; name: string }[];
   status: Status;

@@ -413,3 +413,16 @@ html[dir='rtl'] .match[data-live='true'] {
     transition: none;
   }
 }
+.sports {
+  padding-block-end: 2px;
+}
+
+.sports .chip {
+  padding: 7px 14px;
+  font-size: 13px;
+}
+
+.match[data-sport]:not([data-sport='1']) .team-score {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+}

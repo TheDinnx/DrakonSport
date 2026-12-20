@@ -8,6 +8,7 @@ import { useApp } from '../i18n';
 import { endpoint, useResource } from '../lib/resource';
 import { dayKey, dayNumber, localDayOf, shiftDay, weekdayShort } from '../lib/format';
 import { go } from '../lib/router';
+import { readSport, saveSport, SPORTS } from '../lib/sports';
 import type { Feed, Fixture } from '../types';
 
 type Filter = 'all' | 'live' | 'finished' | 'scheduled' | 'tv';
@@ -24,11 +25,12 @@ export function ScoresPage({ selected }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [daysOpen, setDaysOpen] = useState(false);
+  const [sport, setSport] = useState(readSport);
 
   const today = useMemo(() => new Date(), []);
   const date = shiftDay(today, offset);
   const key = dayKey(date);
-  const url = useMemo(() => endpoint('v1/feed', lang, { day: key }), [lang, key]);
+  const url = useMemo(() => endpoint('v1/feed', lang, { day: key, sport }), [lang, key, sport]);
   const { data, loading, failed, status, reload } = useResource<Feed>(url, {
     poll: 15000,
     enabled: settings.autoRefresh && offset === 0,
@@ -169,6 +171,24 @@ export function ScoresPage({ selected }: Props) {
                 );
               })}
             </div>
+          </div>
+          <div className="filters sports" role="tablist" aria-label={t.scores.sport}>
+            {SPORTS.map((item) => (
+              <button
+                key={item.param}
+                type="button"
+                role="tab"
+                className="chip"
+                aria-selected={sport === item.param}
+                aria-pressed={sport === item.param}
+                onClick={() => {
+                  setSport(item.param);
+                  saveSport(item.param);
+                }}
+              >
+                {t.scores.sports[item.key as keyof typeof t.scores.sports]}
+              </button>
+            ))}
           </div>
           <div className="filters">
             {filters.map((item) => (

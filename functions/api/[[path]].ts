@@ -44,6 +44,14 @@ const json = (body: unknown, ttl: number, status = 200): Response =>
 const fail = (status: number, code: string, extra: Record<string, unknown> = {}): Response =>
   json({ error: code, ...extra }, 0, status);
 
+const ALL_SPORTS = Array.from({ length: 30 }, (_, index) => String(index + 1)).join(',');
+
+const sportParam = (value: string | null): string => {
+  if (value === 'all') return ALL_SPORTS;
+  if (value && /^\d{1,2}(,\d{1,2}){0,29}$/.test(value)) return value;
+  return '1';
+};
+
 const DEFAULT_LEAGUES = '11,12,17,613,572,332,13,25,573,35,5930';
 
 const pad = (n: number): string => String(n).padStart(2, '0');
@@ -137,15 +145,17 @@ async function route(request: Request, baseEnv: Env, segments: string[]): Promis
 
   if (name === 'feed') {
     const day = dayParam(url.searchParams.get('day'));
-    const data = await pull(env, 'Data/Games/', lang, {
+    const sports = sportParam(url.searchParams.get('sport'));
+    const query: Record<string, string> = {
       FromDate: day,
       ToDate: day,
-      sports: '1',
+      sports,
       FullCurrTime: 'true',
       withExpanded: 'true',
       light: 'false',
-      FavoriteCompetitions: FEATURED,
-    });
+    };
+    if (sports === '1') query.FavoriteCompetitions = FEATURED;
+    const data = await pull(env, 'Data/Games/', lang, query);
     const leagues = leagueMap(data);
     const games = ((data.Games as any[]) || []).map((g) => shapeFixture(g, leagues, offset));
     const live = games.some((g) => g.status === 'live');
@@ -297,7 +307,7 @@ async function route(request: Request, baseEnv: Env, segments: string[]): Promis
       onlyvideos: 'true',
       withExpanded: 'true',
       light: 'false',
-      sports: '1',
+      sports: ALL_SPORTS,
       FromDate: shiftedDay(-30),
       ToDate: shiftedDay(1),
     });

@@ -41,12 +41,13 @@ export function MatchCenter({ id, onClose }: Props) {
   const { fixture } = data;
   const live = fixture.status === 'live';
   const scored = fixture.status !== 'scheduled';
-  const tabs: { key: Tab; label: string }[] = [
+  const allTabs: { key: Tab; label: string }[] = [
     { key: 'overview', label: t.match.overview },
     { key: 'lineups', label: t.match.lineups },
     { key: 'stats', label: t.match.stats },
     { key: 'forecast', label: t.match.forecast },
   ];
+  const tabs = allTabs.filter((item) => item.key !== 'lineups' || fixture.sport === 1 || Boolean(data.lineups));
 
   const left = countdown(fixture.start, now, lang);
   const tints = {
@@ -379,7 +380,7 @@ function Forecast({ data }: { data: MatchDetail }) {
     { label: t.match.homeWin, value: f.home, tone: 'home' },
     { label: t.match.draw, value: f.draw, tone: 'draw' },
     { label: t.match.awayWin, value: f.away, tone: 'away' },
-  ];
+  ].filter((item) => item.tone !== 'draw' || data.fixture.sport === 1 || item.value > 0);
   return (
     <div className="forecast">
       <div className="split" dir="ltr">

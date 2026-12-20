@@ -13,6 +13,7 @@ export interface Fixture {
   id: number;
   leagueId: number;
   league: string;
+  sport: number;
   start: string | null;
   channels: Array<{ id: number; name: string }>;
   status: Status;
@@ -73,6 +74,7 @@ export function shapeFixture(g: any, leagues: Map<number, string>, offset: strin
     id: g.ID,
     leagueId: g.Comp,
     league: leagues.get(g.Comp) || '',
+    sport: Number(g.SportID ?? g.SID ?? 1) || 1,
     start: toIso(g.STime, offset),
     channels: channelsOf(g),
     status,
@@ -186,7 +188,13 @@ export function shapeMatch(payload: any, env: Env) {
           draw: Math.round((values[1]?.Percentage || 0) * 100),
           away: Math.round((values[2]?.Percentage || 0) * 100),
         }
-      : null;
+      : values.length === 2
+        ? {
+            home: Math.round((values[0]?.Percentage || 0) * 100),
+            draw: 0,
+            away: Math.round((values[1]?.Percentage || 0) * 100),
+          }
+        : null;
 
   return { fixture, venue, events, lineups, stats: stats.filter((s) => s.label), forecast };
 }

@@ -29,6 +29,7 @@ export function MatchRow({ game, selected }: Props) {
     <a
       className="match"
       data-live={live}
+      data-sport={game.sport}
       data-selected={selected}
       href={href('scores', String(game.id))}
       aria-current={selected ? 'true' : undefined}
