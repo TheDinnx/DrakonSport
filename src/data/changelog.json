@@ -1,5 +1,67 @@
 [
   {
+    "version": "1.8.0",
+    "date": "2026-12-21",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "players",
+        "text": "remove the full size photo button",
+        "ar": "إزالة زر الصورة بالحجم الكامل",
+        "hash": "6b4c634",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "auth",
+        "text": "paste the code, send it automatically and open the authenticator app",
+        "ar": "لصق الرمز وإرساله تلقائياً وفتح تطبيق المصادقة",
+        "hash": "91ef1fd",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "ui",
+        "text": "thinner scrollbars",
+        "ar": "تصغير شريط التمرير",
+        "hash": "46a8a69",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "ui",
+        "text": "new dragon logo that stays still",
+        "ar": "أيقونة تنين جديدة وثابتة بدون حركة",
+        "hash": "63bc9f2",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "favorites",
+        "text": "remove the favorites filters from scores and watch",
+        "ar": "إزالة قوائم المفضلة من النتائج والمشاهدة",
+        "hash": "a82a7a2",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "settings",
+        "text": "show favorites as closed lists",
+        "ar": "المفضلة صارت بالإعدادات على شكل قوائم تنفتح",
+        "hash": "52fd0a6",
+        "breaking": false
+      },
+      {
+        "type": "feat",
+        "scope": "news",
+        "text": "add to favorites from inside the story",
+        "ar": "زر أضف إلى المفضلة صار داخل الخبر وانشالت النجمة من الصور",
+        "hash": "f71fa4c",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.7.7",
     "date": "2026-12-21",
     "entries": [

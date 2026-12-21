@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.8.0 (2026-12-21)
+
+### Added
+
+- **auth:** paste the code, send it automatically and open the authenticator app (91ef1fd)
+- **ui:** new dragon logo that stays still (63bc9f2)
+- **settings:** show favorites as closed lists (52fd0a6)
+- **news:** add to favorites from inside the story (f71fa4c)
+
+### Fixed
+
+- **players:** remove the full size photo button (6b4c634)
+- **ui:** thinner scrollbars (46a8a69)
+- **favorites:** remove the favorites filters from scores and watch (a82a7a2)
+
 ## 1.7.7 (2026-12-21)
 
 ### Fixed
