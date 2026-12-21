@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.3 (2026-12-21)
+
+### Fixed
+
+- **docs:** rewrite the README for sports, watch, favorites, two step verification and admin tools (bc35b47)
+- **themes:** add more colors and animated themes and lay the picker out in groups (dac241a)
+- **layout:** keep page scrollbars at the window edge and tidy the account sections (8b601cb)
+- **scores:** take the saved-result star off the match cards (b8aae1e)
+
 ## 1.7.2 (2026-12-21)
 
 ### Fixed

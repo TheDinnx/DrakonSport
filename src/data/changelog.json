@@ -1,5 +1,39 @@
 [
   {
+    "version": "1.7.3",
+    "date": "2026-12-21",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "docs",
+        "text": "rewrite the README for sports, watch, favorites, two step verification and admin tools",
+        "hash": "bc35b47",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "themes",
+        "text": "add more colors and animated themes and lay the picker out in groups",
+        "hash": "dac241a",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "layout",
+        "text": "keep page scrollbars at the window edge and tidy the account sections",
+        "hash": "8b601cb",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "scores",
+        "text": "take the saved-result star off the match cards",
+        "hash": "b8aae1e",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.7.2",
     "date": "2026-12-21",
     "entries": [
