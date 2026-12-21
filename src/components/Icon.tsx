@@ -55,15 +55,10 @@ export function Icon({ name, size = 20 }: Props) {
   );
 }
 
-const DRAGON =
-  'M96 392L150 300L124 236L178 214L96 118L232 168L218 72L296 170L352 190L436 262L416 300L330 292L292 318L392 338L330 396L246 402L196 448L188 376ZM268 226L338 232L306 258Z';
+const APP_ICON = '/icon.svg?v=2';
 
 export function Mark({ size = 32 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="80 60 372 400" aria-hidden="true">
-      <path d={DRAGON} fillRule="evenodd" fill="currentColor" />
-    </svg>
-  );
+  return <img src={APP_ICON} width={size} height={size} alt="" />;
 }
 
 export function GithubMark({ size = 18 }: { size?: number }) {
@@ -102,16 +97,5 @@ export function GoogleWord() {
 }
 
 export function VersionLogo({ size = 68 }: { size?: number }) {
-  return (
-    <svg className="vlogo" width={size} height={size} viewBox="0 0 512 512" aria-hidden="true">
-      <defs>
-        <linearGradient id="vl-fill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" className="vl-a" />
-          <stop offset="1" className="vl-b" />
-        </linearGradient>
-      </defs>
-      <rect className="vl-bg" width="512" height="512" rx="116" />
-      <path d={DRAGON} fillRule="evenodd" fill="url(#vl-fill)" transform="translate(-10 -4)" />
-    </svg>
-  );
+  return <img className="vlogo" src={APP_ICON} width={size} height={size} alt="" />;
 }
