@@ -111,34 +111,39 @@ export function SettingsPage() {
           onChange={(autoRefresh) => patch({ autoRefresh })}
         />
       </div>
-      <div className="setting">
+      <div className="setting setting-stack">
         <div>
           <h2>{t.settings.colors}</h2>
           <p className="muted">{t.settings.colorsHint}</p>
         </div>
-        <div className="swatches" role="radiogroup" aria-label={t.settings.colors}>
-          {THEMES.map((theme) => (
-            <button
-              key={theme.id}
-              type="button"
-              role="radio"
-              className="swatch"
-              aria-checked={settings.theme === theme.id}
-              onClick={() => patch({ theme: theme.id })}
-            >
-              <span
-                className="swatch-dot"
-                style={{
-                  background:
-                    theme.id === 'chroma'
-                      ? 'conic-gradient(#35c9ff, #8a6bff, #ff4f87, #ffc83d, #35e0a1, #35c9ff)'
-                      : `linear-gradient(135deg, ${theme.accent} 0 50%, ${theme.second} 50% 100%)`,
-                }}
-              />
-              {t.themes[theme.id]}
-            </button>
-          ))}
-        </div>
+        {[false, true].map((animated) => (
+          <div key={String(animated)} className="swatch-group">
+            <h3 className="swatch-title">{animated ? t.settings.themesAnimated : t.settings.themesStatic}</h3>
+            <div className="swatches" role="radiogroup" aria-label={t.settings.colors}>
+              {THEMES.filter((theme) => Boolean(theme.animated) === animated).map((theme) => (
+                <button
+                  key={theme.id}
+                  type="button"
+                  role="radio"
+                  className="swatch"
+                  aria-checked={settings.theme === theme.id}
+                  onClick={() => patch({ theme: theme.id })}
+                >
+                  <span
+                    className="swatch-dot"
+                    data-animated={theme.animated || undefined}
+                    style={{
+                      background:
+                        theme.gradient ||
+                        `linear-gradient(135deg, ${theme.accent} 0 50%, ${theme.second} 50% 100%)`,
+                    }}
+                  />
+                  <span className="swatch-name">{t.themes[theme.id]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
       <div className="setting">
         <div>

@@ -7,13 +7,30 @@ export type ThemeId =
   | 'emerald'
   | 'sunset'
   | 'violet'
-  | 'chroma';
+  | 'crimson'
+  | 'royal'
+  | 'mint'
+  | 'lime'
+  | 'aqua'
+  | 'lava'
+  | 'plum'
+  | 'graphite'
+  | 'latte'
+  | 'sky'
+  | 'chroma'
+  | 'aurora'
+  | 'neon'
+  | 'ember'
+  | 'tide'
+  | 'nebula';
 
 export interface ThemeInfo {
   id: ThemeId;
   base: string;
   accent: string;
   second: string;
+  animated?: boolean;
+  gradient?: string;
 }
 
 export const THEMES: ThemeInfo[] = [
@@ -25,8 +42,67 @@ export const THEMES: ThemeInfo[] = [
   { id: 'emerald', base: '#07261d', accent: '#2be28a', second: '#ffd23f' },
   { id: 'sunset', base: '#2b1020', accent: '#ff8a3d', second: '#ff3d81' },
   { id: 'violet', base: '#1a1040', accent: '#a98bff', second: '#35e0c2' },
-  { id: 'chroma', base: '#0e1530', accent: '#35c9ff', second: '#ff4f87' },
+  { id: 'crimson', base: '#290b10', accent: '#ff4d5e', second: '#ffb347' },
+  { id: 'royal', base: '#0c133a', accent: '#5b7cff', second: '#ff6ad5' },
+  { id: 'mint', base: '#0a2128', accent: '#5df2c4', second: '#ffe08a' },
+  { id: 'lime', base: '#151d08', accent: '#a3e635', second: '#35c9ff' },
+  { id: 'aqua', base: '#072229', accent: '#22d3ee', second: '#fb7185' },
+  { id: 'lava', base: '#240d08', accent: '#ff5a1f', second: '#ffd23f' },
+  { id: 'plum', base: '#1f0a2c', accent: '#c26bff', second: '#5df2c4' },
+  { id: 'graphite', base: '#131518', accent: '#e5e7eb', second: '#7dd3fc' },
+  { id: 'latte', base: '#fffaf2', accent: '#b45309', second: '#0f766e' },
+  { id: 'sky', base: '#ffffff', accent: '#0284c7', second: '#db2777' },
+  {
+    id: 'chroma',
+    base: '#0e1530',
+    accent: '#35c9ff',
+    second: '#ff4f87',
+    animated: true,
+    gradient: 'conic-gradient(#35c9ff, #8a6bff, #ff4f87, #ffc83d, #35e0a1, #35c9ff)',
+  },
+  {
+    id: 'aurora',
+    base: '#0a0f24',
+    accent: '#2be28a',
+    second: '#8a6bff',
+    animated: true,
+    gradient: 'linear-gradient(135deg, #2be28a, #8a6bff)',
+  },
+  {
+    id: 'neon',
+    base: '#0a0f24',
+    accent: '#ff3df2',
+    second: '#35f0ff',
+    animated: true,
+    gradient: 'linear-gradient(135deg, #ff3df2, #35f0ff)',
+  },
+  {
+    id: 'ember',
+    base: '#0a0f24',
+    accent: '#ff5a1f',
+    second: '#ffc83d',
+    animated: true,
+    gradient: 'linear-gradient(135deg, #ff5a1f, #ffc83d)',
+  },
+  {
+    id: 'tide',
+    base: '#0a0f24',
+    accent: '#22d3ee',
+    second: '#3b6bff',
+    animated: true,
+    gradient: 'linear-gradient(135deg, #22d3ee, #3b6bff)',
+  },
+  {
+    id: 'nebula',
+    base: '#0a0f24',
+    accent: '#8a6bff',
+    second: '#ff4fd8',
+    animated: true,
+    gradient: 'linear-gradient(135deg, #8a6bff, #ff4fd8)',
+  },
 ];
+
+const LIGHT: ThemeId[] = ['frost', 'latte', 'sky'];
 
 export const isTheme = (value: unknown): value is ThemeId =>
   THEMES.some((theme) => theme.id === value);
@@ -52,7 +128,7 @@ export function applyTheme(theme: ThemeId, accent: string | null): void {
   root.style.setProperty('--accent', accent);
   root.style.setProperty(
     '--accent-strong',
-    `color-mix(in srgb, ${accent} 70%, ${theme === 'frost' ? '#000' : '#fff'})`,
+    `color-mix(in srgb, ${accent} 70%, ${LIGHT.includes(theme) ? '#000' : '#fff'})`,
   );
   root.style.setProperty('--accent-ink', luminance(accent) > 0.35 ? '#04122a' : '#ffffff');
 }

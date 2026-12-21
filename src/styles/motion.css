@@ -66,6 +66,111 @@ html[data-theme='chroma'] {
   }
 }
 
+html[data-theme='aurora'],
+html[data-theme='ember'],
+html[data-theme='tide'],
+html[data-theme='nebula'] {
+  --ink-0: hsl(var(--hue) 60% 5%);
+  --ink-1: hsl(var(--hue) 55% 8%);
+  --ink-2: hsl(var(--hue) 50% 12%);
+  --ink-3: hsl(var(--hue) 45% 17%);
+  --line: hsl(var(--hue) 40% 22%);
+  --line-2: hsl(var(--hue) 40% 32%);
+  --text: #f4fbff;
+  --text-2: hsl(var(--hue) 40% 78%);
+  --text-3: hsl(var(--hue) 25% 58%);
+  --accent: hsl(var(--hue) 88% 60%);
+  --accent-strong: hsl(var(--hue) 96% 76%);
+  --accent-ink: #04120e;
+  --spark: hsl(calc(var(--hue) + 70) 90% 66%);
+}
+
+html[data-theme='neon'] {
+  --ink-0: #05020c;
+  --ink-1: #0a0516;
+  --ink-2: #120a24;
+  --ink-3: #1b0f36;
+  --line: hsl(var(--hue) 60% 26%);
+  --line-2: hsl(var(--hue) 70% 40%);
+  --text: #f7f2ff;
+  --text-2: #c9b8ee;
+  --text-3: #9484c0;
+  --accent: hsl(var(--hue) 100% 62%);
+  --accent-strong: hsl(var(--hue) 100% 80%);
+  --accent-ink: #0a0220;
+  --spark: hsl(calc(var(--hue) + 60) 100% 66%);
+}
+
+html[data-theme='aurora'] {
+  animation: aurora 36s steps(180) infinite alternate;
+}
+
+@keyframes aurora {
+  from {
+    --hue: 140;
+  }
+
+  to {
+    --hue: 290;
+  }
+}
+
+html[data-theme='neon'] {
+  animation: neon 16s steps(80) infinite alternate;
+}
+
+@keyframes neon {
+  from {
+    --hue: 300;
+  }
+
+  to {
+    --hue: 180;
+  }
+}
+
+html[data-theme='ember'] {
+  animation: ember 18s steps(90) infinite alternate;
+}
+
+@keyframes ember {
+  from {
+    --hue: 6;
+  }
+
+  to {
+    --hue: 44;
+  }
+}
+
+html[data-theme='tide'] {
+  animation: tide 30s steps(150) infinite alternate;
+}
+
+@keyframes tide {
+  from {
+    --hue: 172;
+  }
+
+  to {
+    --hue: 236;
+  }
+}
+
+html[data-theme='nebula'] {
+  animation: nebula 40s steps(200) infinite alternate;
+}
+
+@keyframes nebula {
+  from {
+    --hue: 245;
+  }
+
+  to {
+    --hue: 335;
+  }
+}
+
 .app > .top,
 .app > .main {
   position: relative;
@@ -269,7 +374,12 @@ html[dir='rtl'] .route[data-dir='-1'] {
   .backdrop::before,
   .backdrop::after,
   .route,
-  html[data-theme='chroma'] {
+  html[data-theme='chroma'],
+  html[data-theme='aurora'],
+  html[data-theme='neon'],
+  html[data-theme='ember'],
+  html[data-theme='tide'],
+  html[data-theme='nebula'] {
     animation: none;
   }
 }

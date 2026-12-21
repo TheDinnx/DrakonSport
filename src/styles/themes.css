@@ -149,3 +149,223 @@ html[data-theme='frost'] {
   border-radius: 8px;
   font: inherit;
 }
+
+html[data-theme='crimson'] {
+  --ink-0: #1a0609;
+  --ink-1: #290b10;
+  --ink-2: #3a1119;
+  --ink-3: #4e1a24;
+  --line: #5c202c;
+  --line-2: #823242;
+  --text: #fff0f1;
+  --text-2: #e2b0b6;
+  --text-3: #b0858b;
+  --accent: #ff4d5e;
+  --accent-strong: #ff8a96;
+  --accent-ink: #2a0509;
+  --spark: #ffb347;
+}
+
+html[data-theme='royal'] {
+  --ink-0: #070b26;
+  --ink-1: #0c133a;
+  --ink-2: #131c52;
+  --ink-3: #1c2870;
+  --line: #232f7a;
+  --line-2: #3a4aa8;
+  --text: #eef1ff;
+  --text-2: #b0b9ea;
+  --text-3: #7f89c0;
+  --accent: #5b7cff;
+  --accent-strong: #93a8ff;
+  --accent-ink: #060b2e;
+  --spark: #ff6ad5;
+}
+
+html[data-theme='mint'] {
+  --ink-0: #06151a;
+  --ink-1: #0a2128;
+  --ink-2: #10303a;
+  --ink-3: #174350;
+  --line: #1c4d5a;
+  --line-2: #2c7080;
+  --text: #ebfffa;
+  --text-2: #9fd9cd;
+  --text-3: #6aa89c;
+  --accent: #5df2c4;
+  --accent-strong: #9affdc;
+  --accent-ink: #032019;
+  --spark: #ffe08a;
+}
+
+html[data-theme='lime'] {
+  --ink-0: #0c1204;
+  --ink-1: #151d08;
+  --ink-2: #202c0e;
+  --ink-3: #2e3f14;
+  --line: #36491a;
+  --line-2: #55702a;
+  --text: #f6ffe6;
+  --text-2: #c3d99a;
+  --text-3: #92a96a;
+  --accent: #a3e635;
+  --accent-strong: #c8f26b;
+  --accent-ink: #142000;
+  --spark: #35c9ff;
+}
+
+html[data-theme='aqua'] {
+  --ink-0: #04161a;
+  --ink-1: #072229;
+  --ink-2: #0b3039;
+  --ink-3: #114250;
+  --line: #14505e;
+  --line-2: #1f7a8c;
+  --text: #e8fdff;
+  --text-2: #9ad6de;
+  --text-3: #68a5af;
+  --accent: #22d3ee;
+  --accent-strong: #7bebfb;
+  --accent-ink: #021e24;
+  --spark: #fb7185;
+}
+
+html[data-theme='lava'] {
+  --ink-0: #170805;
+  --ink-1: #240d08;
+  --ink-2: #34140c;
+  --ink-3: #491e12;
+  --line: #58261a;
+  --line-2: #7e3a28;
+  --text: #fff2ec;
+  --text-2: #e0b8a8;
+  --text-3: #ae8878;
+  --accent: #ff5a1f;
+  --accent-strong: #ff8f5e;
+  --accent-ink: #240800;
+  --spark: #ffd23f;
+}
+
+html[data-theme='plum'] {
+  --ink-0: #14061c;
+  --ink-1: #1f0a2c;
+  --ink-2: #2e1040;
+  --ink-3: #421a5a;
+  --line: #50206c;
+  --line-2: #7330a0;
+  --text: #f9eeff;
+  --text-2: #d2b0e6;
+  --text-3: #a085b6;
+  --accent: #c26bff;
+  --accent-strong: #dca0ff;
+  --accent-ink: #1c0530;
+  --spark: #5df2c4;
+}
+
+html[data-theme='graphite'] {
+  --ink-0: #0b0c0e;
+  --ink-1: #131518;
+  --ink-2: #1c1f24;
+  --ink-3: #272b32;
+  --line: #30343c;
+  --line-2: #4a505c;
+  --text: #f1f3f6;
+  --text-2: #b4bac6;
+  --text-3: #838a98;
+  --accent: #e5e7eb;
+  --accent-strong: #ffffff;
+  --accent-ink: #101216;
+  --spark: #7dd3fc;
+}
+
+html[data-theme='latte'] {
+  --ink-0: #f7f1e8;
+  --ink-1: #fffaf2;
+  --ink-2: #f0e6d6;
+  --ink-3: #e4d6bf;
+  --line: #d8c8ae;
+  --line-2: #bda782;
+  --text: #2a2013;
+  --text-2: #6b5a42;
+  --text-3: #93826a;
+  --accent: #b45309;
+  --accent-strong: #92400e;
+  --accent-ink: #ffffff;
+  --spark: #0f766e;
+  --live: #c2410c;
+  --amber: #92600a;
+  color-scheme: light;
+}
+
+html[data-theme='sky'] {
+  --ink-0: #eef7ff;
+  --ink-1: #ffffff;
+  --ink-2: #e0effd;
+  --ink-3: #cde4f8;
+  --line: #bcd6ee;
+  --line-2: #93bbdc;
+  --text: #0d2236;
+  --text-2: #3f6182;
+  --text-3: #6d8cab;
+  --accent: #0284c7;
+  --accent-strong: #0369a1;
+  --accent-ink: #ffffff;
+  --spark: #db2777;
+  --live: #be185d;
+  --amber: #a16207;
+  color-scheme: light;
+}
+
+.setting-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+}
+
+.swatch-group {
+  display: grid;
+  gap: 12px;
+}
+
+.swatch-title {
+  margin: 0;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.setting-stack .swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 16px 10px;
+}
+
+.swatch {
+  min-width: 0;
+  text-align: center;
+}
+
+.swatch-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.swatch-dot[data-animated] {
+  animation: swatch-spin 6s linear infinite;
+}
+
+@keyframes swatch-spin {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swatch-dot[data-animated] {
+    animation: none;
+  }
+}
