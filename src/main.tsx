@@ -10,13 +10,11 @@ import { startClock } from './lib/clock';
 import { installHorizontalScroll } from './lib/hscroll';
 import { loadGeo } from './lib/geo';
 import { loadSettings } from './lib/storage';
-import { applySeasonIcon } from './lib/season';
 import { applyTheme } from './lib/themes';
 import './styles/index.css';
 
 const initial = loadSettings();
 applyTheme(initial.theme, initial.accent);
-applySeasonIcon();
 
 startClock();
 installHorizontalScroll();

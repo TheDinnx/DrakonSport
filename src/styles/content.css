@@ -222,22 +222,6 @@
 
 .brand svg {
   color: var(--accent);
-  animation: mark-float 3.2s ease-in-out infinite;
-}
-
-.brand svg > path {
-  fill: var(--accent);
-}
-
-.brand[data-effect='off'] svg,
-.brand[data-effect='none'] svg {
-  animation: none;
-}
-
-@keyframes mark-float {
-  50% {
-    transform: translateY(-3px) rotate(-6deg);
-  }
 }
 
 .version-card {
@@ -253,9 +237,6 @@
 
 .vlogo {
   flex: none;
-  overflow: visible;
-  color: var(--accent);
-  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--spark) 45%, transparent));
 }
 
 .vl-a {
@@ -268,58 +249,6 @@
 
 .vl-bg {
   fill: var(--ink-0);
-}
-
-.vl-track,
-.vl-ring {
-  fill: none;
-  stroke-width: 14;
-}
-
-.vl-track {
-  stroke: var(--line-2);
-}
-
-.vl-ring {
-  stroke: url(#vl-fill);
-  stroke-linecap: round;
-  stroke-dasharray: 28 22;
-  transform-origin: 290px 256px;
-  animation: vl-spin 7s linear infinite;
-}
-
-.vl-mark {
-  transform-origin: 290px 256px;
-  transform: translateY(-9px) scale(0.68);
-  animation: vl-pulse 3.5s ease-in-out infinite;
-}
-
-.vl-shine {
-  transform: skewX(-18deg);
-  animation: vl-shine 3.5s ease-in-out infinite;
-}
-
-@keyframes vl-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes vl-pulse {
-  50% {
-    transform: translateY(-9px) scale(0.72);
-  }
-}
-
-@keyframes vl-shine {
-  0%,
-  35% {
-    translate: 0;
-  }
-  75%,
-  100% {
-    translate: 560px;
-  }
 }
 
 .version-card span {

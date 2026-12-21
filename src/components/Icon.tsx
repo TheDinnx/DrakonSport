@@ -1,4 +1,3 @@
-import { snowArt } from '../lib/season';
 const PATHS: Record<string, string> = {
   scores: 'M4 6h16M4 12h16M4 18h10',
   players: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-3.8 3.6-6 8-6s8 2.2 8 6',
@@ -56,16 +55,13 @@ export function Icon({ name, size = 20 }: Props) {
   );
 }
 
+const DRAGON =
+  'M96 392L150 300L124 236L178 214L96 118L232 168L218 72L296 170L352 190L436 262L416 300L330 292L292 318L392 338L330 396L246 402L196 448L188 376ZM268 226L338 232L306 258Z';
+
 export function Mark({ size = 32 }: { size?: number }) {
-  const art = snowArt();
   return (
-    <svg width={size} height={size} viewBox="110 70 360 360" aria-hidden="true">
-      <path
-        d="M140 112H262C372 112 440 172 440 256S372 400 262 400H140ZM222 180V332H258C316 332 358 300 358 256S316 180 258 180Z"
-        fillRule="evenodd"
-        fill="#4cd0ff"
-      />
-      <g dangerouslySetInnerHTML={{ __html: art }} />
+    <svg width={size} height={size} viewBox="80 60 372 400" aria-hidden="true">
+      <path d={DRAGON} fillRule="evenodd" fill="currentColor" />
     </svg>
   );
 }
@@ -105,36 +101,17 @@ export function GoogleWord() {
   return <span className="google-word">Google</span>;
 }
 
-const D_SHAPE =
-  'M140 112H262C372 112 440 172 440 256S372 400 262 400H140ZM222 180V332H258C316 332 358 300 358 256S316 180 258 180Z';
-
-export function VersionLogo({ size = 76 }: { size?: number }) {
+export function VersionLogo({ size = 68 }: { size?: number }) {
   return (
-    <svg className="vlogo" width={size} height={size} viewBox="50 16 480 480" aria-hidden="true">
+    <svg className="vlogo" width={size} height={size} viewBox="0 0 512 512" aria-hidden="true">
       <defs>
         <linearGradient id="vl-fill" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" className="vl-a" />
           <stop offset="1" className="vl-b" />
         </linearGradient>
-        <linearGradient id="vl-shine" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-        <clipPath id="vl-clip">
-          <path d={D_SHAPE} clipRule="evenodd" />
-        </clipPath>
       </defs>
-      <circle className="vl-bg" cx="290" cy="256" r="204" />
-      <circle className="vl-track" cx="290" cy="256" r="226" />
-      <circle className="vl-ring" cx="290" cy="256" r="226" pathLength="100" />
-      <g className="vl-mark">
-        <path d={D_SHAPE} fillRule="evenodd" fill="url(#vl-fill)" />
-        <g clipPath="url(#vl-clip)">
-          <rect className="vl-shine" x="40" y="60" width="90" height="400" fill="url(#vl-shine)" />
-        </g>
-        <g dangerouslySetInnerHTML={{ __html: snowArt() }} />
-      </g>
+      <rect className="vl-bg" width="512" height="512" rx="116" />
+      <path d={DRAGON} fillRule="evenodd" fill="url(#vl-fill)" transform="translate(-10 -4)" />
     </svg>
   );
 }
