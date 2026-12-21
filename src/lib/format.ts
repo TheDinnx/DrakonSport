@@ -76,10 +76,10 @@ export const formatStamp = (iso: string | null, lang: Lang, clock: '24' | '12'):
   return `${formatDate(day, lang)} · ${formatTime(iso, lang, clock)}`;
 };
 
-const TAIL = /\s*(?:spots?\s*#\d+\s*[\u2013\u2014-]\s*#\d+\s*)+.*$/is;
+const TAIL = /spots?\s*#\d+\s*[\u2013\u2014-]\s*#\d+/i;
 
-export const cleanStory = (value: string): string =>
-  (value || '')
-    .replace(TAIL, '')
-    .replace(/[ \t]+\n/g, '\n')
-    .trim();
+export const cleanStory = (value: string): string => {
+  const text = value || '';
+  const cut = text.search(TAIL);
+  return (cut >= 0 ? text.slice(0, cut) : text).trim();
+};

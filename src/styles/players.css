@@ -506,7 +506,6 @@
   align-content: start;
   width: min(760px, 100%);
   overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
 }
 
 .reader-body {
@@ -538,7 +537,15 @@
 }
 
 @media (max-width: 719px) {
+  .sheet-back[data-reader='true'] {
+    background: var(--ink-1);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    animation: none;
+  }
+
   .sheet.reader {
+    animation: none;
     width: 100%;
     height: 100dvh;
     max-height: 100dvh;

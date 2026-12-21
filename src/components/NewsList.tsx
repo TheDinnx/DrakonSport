@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../i18n';
 import { cleanStory, formatStamp } from '../lib/format';
 import type { NewsItem } from '../types';
@@ -34,17 +35,12 @@ function Reader({ item, onClose }: { item: NewsItem; onClose: () => void }) {
     const press = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', press);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener('keydown', press);
-    };
+    return () => window.removeEventListener('keydown', press);
   }, [onClose]);
   const text = cleanStory(item.body || item.summary);
-  return (
-    <div className="sheet-back" onClick={onClose}>
+  return createPortal(
+    <div className="sheet-back" data-reader="true" onClick={onClose}>
       <article
         className="sheet reader"
         role="dialog"
@@ -63,7 +59,8 @@ function Reader({ item, onClose }: { item: NewsItem; onClose: () => void }) {
           {text ? <p>{text}</p> : null}
         </div>
       </article>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
