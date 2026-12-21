@@ -1,3 +1,4 @@
+import { StoryList } from '../components/NewsList';
 import { useAuth } from '../lib/auth';
 import { Avatar } from '../components/Avatar';
 import { Icon, VersionLogo } from '../components/Icon';
@@ -235,17 +236,35 @@ export function SettingsPage() {
           <Icon name="star" size={20} />
           <span>{t.fav.title}</span>
         </h2>
-        <div className="fav-group">
-          <div className="fav-head">
-            <h3>
-              {t.fav.channels} <em>{favorites.channels.length}</em>
-            </h3>
+        <details className="fav-fold">
+          <summary>
+            <span>{t.fav.news}</span>
+            <em>{favorites.news.length}</em>
+            <Icon name="chevron" size={18} />
+          </summary>
+          <div className="fav-group">
+            {favorites.news.length > 0 ? (
+              <button type="button" className="btn saved-clear" onClick={() => clearFavorites('news')}>
+                {t.fav.clear}
+              </button>
+            ) : (
+              <p className="muted">{t.fav.noNews}</p>
+            )}
+            <StoryList items={favorites.news} lead={false} />
+          </div>
+        </details>
+        <details className="fav-fold">
+          <summary>
+            <span>{t.fav.channels}</span>
+            <em>{favorites.channels.length}</em>
+            <Icon name="chevron" size={18} />
+          </summary>
+          <div className="fav-group">
             {favorites.channels.length > 0 ? (
-              <button type="button" className="btn" onClick={() => clearFavorites('channels')}>
+              <button type="button" className="btn saved-clear" onClick={() => clearFavorites('channels')}>
                 {t.fav.clear}
               </button>
             ) : null}
-          </div>
           {favorites.channels.length === 0 ? (
             <p className="muted">{t.fav.noChannels}</p>
           ) : (
@@ -272,18 +291,21 @@ export function SettingsPage() {
               ))}
             </ul>
           )}
-        </div>
-        <div className="fav-group">
-          <div className="fav-head">
-            <h3>
-              {t.fav.matches} <em>{favorites.matches.length}</em>
-            </h3>
+          </div>
+        </details>
+        {favorites.matches.length > 0 ? (
+        <details className="fav-fold">
+          <summary>
+            <span>{t.fav.matches}</span>
+            <em>{favorites.matches.length}</em>
+            <Icon name="chevron" size={18} />
+          </summary>
+          <div className="fav-group">
             {favorites.matches.length > 0 ? (
-              <button type="button" className="btn" onClick={() => clearFavorites('matches')}>
+              <button type="button" className="btn saved-clear" onClick={() => clearFavorites('matches')}>
                 {t.fav.clear}
               </button>
             ) : null}
-          </div>
           {favorites.matches.length === 0 ? (
             <p className="muted">{t.fav.noMatches}</p>
           ) : (
@@ -312,7 +334,9 @@ export function SettingsPage() {
               ))}
             </ul>
           )}
-        </div>
+          </div>
+        </details>
+        ) : null}
       </section>
       <div className="setting">
         <div>

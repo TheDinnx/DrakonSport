@@ -448,3 +448,37 @@
   gap: 4px;
   min-width: 0;
 }
+
+.fav-fold {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.fav-fold summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+
+.fav-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fav-fold summary em {
+  margin-inline-start: auto;
+  color: var(--text-2);
+  font-style: normal;
+}
+
+.fav-fold[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.fav-fold .fav-group {
+  padding: 0 14px 14px;
+}
