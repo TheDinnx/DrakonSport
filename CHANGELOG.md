@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.4 (2026-12-21)
+
+### Fixed
+
+- **ci:** keep Cloudflare git builds green when the build token cannot publish Pages (de88be1)
+
 ## 1.7.3 (2026-12-21)
 
 ### Fixed
