@@ -38,10 +38,10 @@ function Save({ item }: { item: NewsItem }) {
       type="button"
       className="story-save"
       aria-pressed={saved}
-      aria-label={saved ? t.fav.remove : t.fav.add}
       onClick={() => toggleNewsFavorite(item)}
     >
       <Icon name="star" size={18} />
+      <span>{saved ? t.fav.remove : t.fav.add}</span>
     </button>
   );
 }
@@ -104,7 +104,6 @@ function Story({
           </small>
         </span>
       </button>
-      <Save item={item} />
     </li>
   );
 }

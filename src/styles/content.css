@@ -370,22 +370,16 @@
 }
 
 .story-save {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  background: color-mix(in srgb, var(--ink-0) 80%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  background: var(--ink-2);
   border: 1px solid var(--line-2);
-  border-radius: 50%;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.story > .story-save {
-  position: absolute;
-  inset-block-start: 8px;
-  inset-inline-start: 8px;
+  border-radius: 999px;
+  font-weight: 600;
 }
 
 .story-save[aria-pressed='true'] {
@@ -395,7 +389,6 @@
 
 .story-save[aria-pressed='true'] svg {
   fill: currentColor;
-  animation: nav-pop 0.45s ease;
 }
 
 .saved-clear {
