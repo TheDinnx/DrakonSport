@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.2 (2026-12-21)
+
+### Fixed
+
+- **settings:** show the developer's picture straight from GitHub (5cba69e)
+- **ui:** mouse wheel and drag scrolling for chip rows and a cleaner admin on phones (6270564)
+- **settings:** show version and developer with colons and load the developer from GitHub (dbab2c3)
+- **news:** open stories in a portal so the reader no longer hangs on phones (41f262e)
+- **account:** show the profile once and write Google in plain white (5d79d4e)
+
 ## 1.7.1 (2026-12-20)
 
 ### Fixed

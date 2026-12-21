@@ -1,5 +1,46 @@
 [
   {
+    "version": "1.7.2",
+    "date": "2026-12-21",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "settings",
+        "text": "show the developer's picture straight from GitHub",
+        "hash": "5cba69e",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "ui",
+        "text": "mouse wheel and drag scrolling for chip rows and a cleaner admin on phones",
+        "hash": "6270564",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "settings",
+        "text": "show version and developer with colons and load the developer from GitHub",
+        "hash": "dbab2c3",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "news",
+        "text": "open stories in a portal so the reader no longer hangs on phones",
+        "hash": "41f262e",
+        "breaking": false
+      },
+      {
+        "type": "fix",
+        "scope": "account",
+        "text": "show the profile once and write Google in plain white",
+        "hash": "5d79d4e",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.7.1",
     "date": "2026-12-20",
     "entries": [
