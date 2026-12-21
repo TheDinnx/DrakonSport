@@ -206,8 +206,7 @@
   .auth,
   .list-pane {
     overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
+    }
 
   .page {
     padding: 18px 14px calc(40px + env(safe-area-inset-bottom));
