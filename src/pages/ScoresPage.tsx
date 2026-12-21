@@ -8,11 +8,10 @@ import { useApp } from '../i18n';
 import { endpoint, useResource } from '../lib/resource';
 import { dayKey, dayNumber, localDayOf, shiftDay, weekdayShort } from '../lib/format';
 import { go } from '../lib/router';
-import { useFavorites } from '../lib/favorites';
 import { readSport, saveSport, SPORTS } from '../lib/sports';
 import type { Feed, Fixture } from '../types';
 
-type Filter = 'all' | 'live' | 'finished' | 'scheduled' | 'tv' | 'fav';
+type Filter = 'all' | 'live' | 'finished' | 'scheduled' | 'tv';
 
 interface Props {
   selected: string;
@@ -27,7 +26,6 @@ export function ScoresPage({ selected }: Props) {
   const [query, setQuery] = useState('');
   const [daysOpen, setDaysOpen] = useState(false);
   const [sport, setSport] = useState(readSport);
-  const favorites = useFavorites();
 
   const today = useMemo(() => new Date(), []);
   const date = shiftDay(today, offset);
@@ -89,8 +87,7 @@ export function ScoresPage({ selected }: Props) {
     const needle = query.trim().toLowerCase();
     const filtered = games.filter((g) => {
       if (filter === 'tv' && g.channels.length === 0) return false;
-      if (filter === 'fav' && !favorites.matches.some((item) => item.id === g.id)) return false;
-      if (filter !== 'all' && filter !== 'tv' && filter !== 'fav' && g.status !== filter) return false;
+      if (filter !== 'all' && filter !== 'tv' && g.status !== filter) return false;
       if (!needle) return true;
       return [g.home.name, g.away.name, g.league].some((s) => s.toLowerCase().includes(needle));
     });
@@ -110,7 +107,7 @@ export function ScoresPage({ selected }: Props) {
       return al - bl;
     });
     return out;
-  }, [games, filter, query, favorites]);
+  }, [games, filter, query]);
 
   const filters: { key: Filter; label: string; count?: number }[] = [
     { key: 'all', label: t.scores.all },
@@ -118,7 +115,6 @@ export function ScoresPage({ selected }: Props) {
     { key: 'finished', label: t.scores.finished },
     { key: 'scheduled', label: t.scores.upcoming },
     { key: 'tv', label: t.scores.tv, count: tvCount },
-    { key: 'fav', label: t.fav.title, count: games.filter((g) => favorites.matches.some((item) => item.id === g.id)).length },
   ];
 
   return (

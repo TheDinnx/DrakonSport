@@ -139,7 +139,6 @@ export function WatchPage() {
   const [activeId, setActiveId] = useState(route.param || initial.last);
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState(initial.group);
-  const [onlyFav, setOnlyFav] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
 
@@ -155,11 +154,10 @@ export function WatchPage() {
     const needle = query.trim().toLowerCase();
     return channels.filter((channel) => {
       if (group && channel.group !== group) return false;
-      if (onlyFav && !starred.has(channel.id)) return false;
       if (!needle) return true;
       return channel.name.toLowerCase().includes(needle) || channel.group.toLowerCase().includes(needle);
     });
-  }, [channels, group, onlyFav, query, starred]);
+  }, [channels, group, query]);
 
   useEffect(() => {
     if (!channels.length) return;
@@ -284,15 +282,6 @@ export function WatchPage() {
                 </option>
               ))}
             </select>
-            <button
-              type="button"
-              className="chip"
-              aria-pressed={onlyFav}
-              onClick={() => setOnlyFav((value) => !value)}
-            >
-              <Icon name="star" size={15} />
-              <span>{favorites.channels.length}</span>
-            </button>
             <button
               type="button"
               className="chip"
