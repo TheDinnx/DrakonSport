@@ -1,0 +1,10 @@
+#!/bin/sh
+file="$1"
+first=$(head -n 1 "$file")
+case "$first" in
+  "[skip ci]"*|"[CI Skip]"*|"[Skip CI]"*) exit 0 ;;
+esac
+if git diff --cached -U0 -- package.json 2>/dev/null | grep -q '^+[[:space:]]*"version"'; then
+  sed -i '1s/^/[skip ci] /' "$file"
+fi
+exit 0
