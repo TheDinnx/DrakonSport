@@ -55,7 +55,7 @@ export function Icon({ name, size = 20 }: Props) {
   );
 }
 
-const APP_ICON = '/icon.svg?v=2';
+const APP_ICON = '/icon.svg?v=10';
 
 export function Mark({ size = 32 }: { size?: number }) {
   return <img src={APP_ICON} width={size} height={size} alt="" />;
@@ -97,5 +97,5 @@ export function GoogleWord() {
 }
 
 export function VersionLogo({ size = 68 }: { size?: number }) {
-  return <img className="vlogo" src={APP_ICON} width={size} height={size} alt="" />;
+  return <img className="vlogo" src="/icon-round.svg" width={size} height={size} alt="" />;
 }
