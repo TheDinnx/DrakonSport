@@ -1,5 +1,6 @@
 import { Icon } from '../components/Icon';
 import { useApp } from '../i18n';
+import { useResource } from '../lib/resource';
 import { logoSrc } from '../lib/channels';
 import {
   clearFavorites,
@@ -51,6 +52,7 @@ export function SettingsPage() {
   const { settings, update, t } = useApp();
   const patch = (value: Partial<SettingsShape>) => update(value);
   const favorites = useFavorites();
+  const developer = useResource<{ name: string; login: string; bio: string; url: string }>('/api/v1/developer');
   const when = (iso: string | null) =>
     iso
       ? new Intl.DateTimeFormat(settings.lang === 'ar' ? 'ar-IQ' : 'en-GB', {
@@ -300,14 +302,28 @@ export function SettingsPage() {
         <div>
           <h2>{t.about.title}</h2>
           <p className="muted">
-            {t.about.version} <span dir="ltr">{VERSION}</span>
+            {t.about.version}: <span dir="ltr">{VERSION}</span>
           </p>
-          <p className="muted">
-            {t.about.developer}{' '}
-            <a href="https://github.com/TheDinnx" target="_blank" rel="noopener noreferrer">
-              MX
-            </a>
-          </p>
+          <div className="dev">
+            <p className="muted">
+              {t.about.developer}:{' '}
+              <strong className="dev-name">
+                {developer.data?.name || (developer.data ? `@${developer.data.login}` : '...')}
+              </strong>
+            </p>
+            {developer.data ? (
+              <a
+                className="link"
+                href={developer.data.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                dir="ltr"
+              >
+                @{developer.data.login}
+              </a>
+            ) : null}
+            {developer.data?.bio ? <p className="muted dev-bio">{developer.data.bio}</p> : null}
+          </div>
         </div>
         <a className="btn" href={href('changelog')}>
           {t.about.changelog}

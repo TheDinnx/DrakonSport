@@ -13,6 +13,7 @@ export interface Env {
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   ADMIN_GITHUB_LOGIN?: string;
+  DEVELOPER_GITHUB?: string;
   ADMIN_GITHUB_EMAIL?: string;
   DEV_PASSPHRASE?: string;
   VAULT_KEY?: string;
