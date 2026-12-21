@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.7 (2026-12-21)
+
+### Fixed
+
+- **settings:** give the version logo more room and match the developer card (2175f65)
+
 ## 1.7.6 (2026-12-21)
 
 ### Fixed
