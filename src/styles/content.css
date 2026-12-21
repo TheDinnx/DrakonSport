@@ -290,7 +290,7 @@
 
 .vl-mark {
   transform-origin: 290px 256px;
-  transform: scale(0.82);
+  transform: translateY(-9px) scale(0.68);
   animation: vl-pulse 3.5s ease-in-out infinite;
 }
 
@@ -307,7 +307,7 @@
 
 @keyframes vl-pulse {
   50% {
-    transform: scale(0.88);
+    transform: translateY(-9px) scale(0.72);
   }
 }
 
@@ -420,4 +420,48 @@
 .setting > div:has(> .version-card) {
   flex: 1 1 100%;
   min-width: 0;
+}
+
+.dev {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--ink-2)), var(--ink-2) 65%);
+  border-color: var(--line-2);
+}
+
+.dev-ring {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--spark) 45%, transparent));
+}
+
+.dev-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(var(--accent), var(--spark), var(--line-2) 45%, var(--accent) 55%, var(--spark), var(--line-2) 95%, var(--accent));
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation: vl-spin 7s linear infinite;
+}
+
+.dev .dev-ring .avatar {
+  width: 62px;
+  height: 62px;
+  border: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.dev-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dev-name,
+.dev .link {
+  color: var(--accent);
 }

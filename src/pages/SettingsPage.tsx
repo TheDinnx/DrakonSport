@@ -327,7 +327,9 @@ export function SettingsPage() {
           </a>
           <div className="dev">
             {developer.data ? (
-              <Avatar token={developer.data.avatar} name={developer.data.name || developer.data.login} />
+              <span className="dev-ring">
+                <Avatar token={developer.data.avatar} name={developer.data.name || developer.data.login} />
+              </span>
             ) : null}
             <div className="dev-info">
               <p className="muted">
