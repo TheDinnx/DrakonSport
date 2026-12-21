@@ -14,10 +14,10 @@ const PATHS: Record<string, string> = {
   chevron: 'M6 9l6 6 6-6',
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
   check: 'M5 12.5l4.5 4.5L19 7.5',
-  play: 'M8 5.5v13l11-6.5z',
-  pause: 'M8 5v14M16 5v14',
-  prev: 'M7 6v12M18 6l-8 6 8 6z',
-  next: 'M17 6v12M6 6l8 6-8 6z',
+  play: 'M8 5.14c0-.9 1-1.45 1.76-.96l10 6.36c.7.45.7 1.47 0 1.92l-10 6.36C9 19.31 8 18.76 8 17.86z',
+  pause: 'M7.5 4.5h1a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-1A1.5 1.5 0 0 1 6 18V6a1.5 1.5 0 0 1 1.5-1.5zM15.5 4.5h1A1.5 1.5 0 0 1 18 6v12a1.5 1.5 0 0 1-1.5 1.5h-1A1.5 1.5 0 0 1 14 18V6a1.5 1.5 0 0 1 1.5-1.5z',
+  prev: 'M6 5.5v13M19 6.3v11.4c0 .8-.9 1.3-1.6.8L9 12.8a1 1 0 0 1 0-1.6l8.4-5.7c.7-.5 1.6 0 1.6.8z',
+  next: 'M18 5.5v13M5 6.3v11.4c0 .8.9 1.3 1.6.8l8.4-5.7a1 1 0 0 0 0-1.6L6.6 5.5C5.9 5 5 5.5 5 6.3z',
   star: 'M12 3.5l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.8l6-.8z',
   volume: 'M4 9.5v5h4l5 4v-13l-5 4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
   'volume-low': 'M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 0 1 0 6',
@@ -44,7 +44,7 @@ export function Icon({ name, size = 20 }: Props) {
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={['play', 'pause', 'prev', 'next'].includes(String(name)) ? 'currentColor' : 'none'}
       stroke="currentColor"
       strokeWidth="1.7"
       strokeLinecap="round"
@@ -103,4 +103,38 @@ export function GoogleMark({ size = 18 }: { size?: number }) {
 
 export function GoogleWord() {
   return <span className="google-word">Google</span>;
+}
+
+const D_SHAPE =
+  'M140 112H262C372 112 440 172 440 256S372 400 262 400H140ZM222 180V332H258C316 332 358 300 358 256S316 180 258 180Z';
+
+export function VersionLogo({ size = 76 }: { size?: number }) {
+  return (
+    <svg className="vlogo" width={size} height={size} viewBox="50 16 480 480" aria-hidden="true">
+      <defs>
+        <linearGradient id="vl-fill" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" className="vl-a" />
+          <stop offset="1" className="vl-b" />
+        </linearGradient>
+        <linearGradient id="vl-shine" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id="vl-clip">
+          <path d={D_SHAPE} clipRule="evenodd" />
+        </clipPath>
+      </defs>
+      <circle className="vl-bg" cx="290" cy="256" r="204" />
+      <circle className="vl-track" cx="290" cy="256" r="226" />
+      <circle className="vl-ring" cx="290" cy="256" r="226" pathLength="100" />
+      <g className="vl-mark">
+        <path d={D_SHAPE} fillRule="evenodd" fill="url(#vl-fill)" />
+        <g clipPath="url(#vl-clip)">
+          <rect className="vl-shine" x="40" y="60" width="90" height="400" fill="url(#vl-shine)" />
+        </g>
+        <g dangerouslySetInnerHTML={{ __html: snowArt() }} />
+      </g>
+    </svg>
+  );
 }

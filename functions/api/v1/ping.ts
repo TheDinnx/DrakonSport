@@ -28,28 +28,33 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 7000);
     const started = Date.now();
-    try {
-      const response = await fetch(target.href, {
-        headers: { 'User-Agent': 'VLC/3.0.20 LibVLC/3.0.20', Range: 'bytes=0-2047', Accept: ANY_TYPE },
+    let ms = 0;
+    let status = 0;
+    const alive = async (url: URL, depth: number): Promise<boolean> => {
+      const response = await fetch(url.href, {
+        headers: { 'User-Agent': 'VLC/3.0.20 LibVLC/3.0.20', Accept: ANY_TYPE },
         redirect: 'follow',
         signal: controller.signal,
       });
-      const ms = Date.now() - started;
-      let ok = response.status === 200 || response.status === 206;
-      if (ok && response.body) {
-        const reader = response.body.getReader();
-        const chunk = await reader.read();
-        await reader.cancel().catch(() => undefined);
-        const bytes = chunk.value;
-        const path = target.pathname.toLowerCase();
-        if (!bytes || bytes.length === 0) ok = false;
-        else if (/\.m3u8?$/.test(path)) {
-          ok = new TextDecoder().decode(bytes).includes('#EXTM3U');
-        }
-      } else if (ok) {
-        ok = false;
+      if (!ms) ms = Date.now() - started;
+      status = response.status;
+      if (!response.ok || !response.body) return false;
+      const type = response.headers.get('content-type') || '';
+      if (/mpegurl/i.test(type) || /\.m3u8?$/i.test(url.pathname)) {
+        const text = await response.text();
+        const line = text.split('\n').find((item) => item.trim() && !item.startsWith('#'));
+        if (!text.includes('#EXTM3U') || !line || depth > 1) return false;
+        const next = publicTarget(new URL(line.trim(), response.url || url.href).href);
+        return next ? alive(next, depth + 1) : false;
       }
-      return reply({ ok, ms, status: response.status });
+      const reader = response.body.getReader();
+      const chunk = await reader.read();
+      await reader.cancel().catch(() => undefined);
+      return !/text\/html/i.test(type) && Boolean(chunk.value?.length);
+    };
+    try {
+      const ok = await alive(target, 0);
+      return reply({ ok, ms, status });
     } catch {
       return reply({ ok: false, ms: null, status: 0 });
     } finally {

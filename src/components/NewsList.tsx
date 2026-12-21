@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '../i18n';
+import { toggleNewsFavorite, useFavorites } from '../lib/favorites';
 import { cleanStory, formatStamp } from '../lib/format';
 import type { NewsItem } from '../types';
 import { Icon } from './Icon';
@@ -29,6 +30,22 @@ function Picture({ token, large = false }: { token: string | null; large?: boole
 const stamp = (item: NewsItem, lang: 'en' | 'ar', clock: '24' | '12'): string =>
   formatStamp(item.publishedAt, lang, clock) || item.published;
 
+function Save({ item }: { item: NewsItem }) {
+  const { t } = useApp();
+  const saved = useFavorites().news.some((entry) => entry.id === item.id);
+  return (
+    <button
+      type="button"
+      className="story-save"
+      aria-pressed={saved}
+      aria-label={saved ? t.fav.remove : t.fav.add}
+      onClick={() => toggleNewsFavorite(item)}
+    >
+      <Icon name="star" size={18} />
+    </button>
+  );
+}
+
 function Reader({ item, onClose }: { item: NewsItem; onClose: () => void }) {
   const { lang, settings, t } = useApp();
   useEffect(() => {
@@ -53,6 +70,7 @@ function Reader({ item, onClose }: { item: NewsItem; onClose: () => void }) {
         <Picture token={item.image} large />
         <div className="reader-body">
           <h2>{item.title}</h2>
+          <Save item={item} />
           <small className="muted">
             {[item.source, stamp(item, lang, settings.clock)].filter(Boolean).join(' · ')}
           </small>
@@ -86,6 +104,7 @@ function Story({
           </small>
         </span>
       </button>
+      <Save item={item} />
     </li>
   );
 }

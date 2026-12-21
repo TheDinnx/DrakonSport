@@ -20,7 +20,7 @@ function useDebounced(value: string, delay: number): string {
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="group">
+    <div className="players-group">
       <h3 className="group-title">{title}</h3>
       {children}
     </div>

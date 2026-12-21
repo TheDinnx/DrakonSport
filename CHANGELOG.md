@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.5 (2026-12-21)
+
+- **ui:** account moved to the top of settings, animated logo and new player icons
+- **watch:** server checks follow the real stream and switch to a working server
+- **ui:** steady mobile scrolling, tidier lineups and headers
+- **theme:** graphite is the default theme and the About section has a new look
+
 ## 1.7.4 (2026-12-21)
 
 ### Fixed

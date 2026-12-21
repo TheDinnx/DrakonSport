@@ -36,7 +36,7 @@ export function ChangelogPage() {
               const items = release.entries.filter((entry) => entry.type === type);
               if (items.length === 0) return null;
               return (
-                <section key={type}>
+                <section key={type} data-type={type}>
                   <h3>{t.changelog.types[type]}</h3>
                   <ul>
                     {items.map((entry) => (

@@ -1,5 +1,43 @@
 [
   {
+    "version": "1.7.5",
+    "date": "2026-12-21",
+    "entries": [
+      {
+        "type": "feat",
+        "scope": "ui",
+        "text": "account moved to the top of settings, animated logo and new player icons",
+        "hash": "v175-0",
+        "breaking": false,
+        "ar": "الحساب صار أول الإعدادات ولوگو متحرك وأيقونات جديدة للمشغّل"
+      },
+      {
+        "type": "feat",
+        "scope": "watch",
+        "text": "server checks follow the real stream and switch to a working server",
+        "hash": "v175-1",
+        "breaking": false,
+        "ar": "فحص السيرفرات صار يتأكد من البث نفسه ويحوّل للسيرفر الشغال"
+      },
+      {
+        "type": "fix",
+        "scope": "ui",
+        "text": "steady mobile scrolling, tidier lineups and headers",
+        "hash": "v175-2",
+        "breaking": false,
+        "ar": "سكرول ثابت بالموبايل وتشكيلة وعناوين مرتبة"
+      },
+      {
+        "type": "style",
+        "scope": "theme",
+        "text": "graphite is the default theme and the About section has a new look",
+        "hash": "v175-3",
+        "breaking": false,
+        "ar": "Graphite صار الثيم الافتراضي وقسم حول التطبيق بشكل جديد"
+      }
+    ]
+  },
+  {
     "version": "1.7.4",
     "date": "2026-12-21",
     "entries": [

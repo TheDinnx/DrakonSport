@@ -302,7 +302,7 @@
   }
 }
 
-.group {
+.players-group {
   display: grid;
   gap: 2px;
   margin-block-end: 14px;
@@ -581,4 +581,12 @@
     font-size: 17px;
     line-height: 1.85;
   }
+}
+
+.players-group .group-title {
+  margin: 0;
+  padding: 12px 10px 10px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
 }

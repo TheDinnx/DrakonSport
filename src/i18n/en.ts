@@ -206,6 +206,7 @@ export const en = {
     channels: 'Favorite channels',
     matches: 'Favorite matches',
     noChannels: 'Star channels in Watch and they appear here.',
+    noNews: 'Star a story and it appears here.',
     noMatches: 'Star a match in Scores and it appears here.',
     add: 'Add to favorites',
     remove: 'Remove from favorites',

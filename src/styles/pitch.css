@@ -177,3 +177,27 @@
   line-height: 0;
   border-radius: 50%;
 }
+
+.pitch-row {
+  width: 100%;
+  justify-content: space-evenly;
+  gap: 2px;
+}
+
+.pitch-row .spot {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  max-width: 92px;
+}
+
+@media (max-width: 719px) {
+  .pitch {
+    min-height: 450px;
+    padding: 14px 4px;
+  }
+
+  .spot-name {
+    font-size: 10.5px;
+  }
+}

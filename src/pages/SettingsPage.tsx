@@ -1,5 +1,6 @@
+import { useAuth } from '../lib/auth';
 import { Avatar } from '../components/Avatar';
-import { Icon } from '../components/Icon';
+import { Icon, VersionLogo } from '../components/Icon';
 import { useApp } from '../i18n';
 import { useResource } from '../lib/resource';
 import { logoSrc } from '../lib/channels';
@@ -51,6 +52,7 @@ function Segmented<T extends string | boolean>({
 
 export function SettingsPage() {
   const { settings, update, t } = useApp();
+  const { user } = useAuth();
   const patch = (value: Partial<SettingsShape>) => update(value);
   const favorites = useFavorites();
   const developer = useResource<{ name: string; login: string; bio: string; url: string; avatar: string | null }>('/api/v1/developer');
@@ -67,6 +69,14 @@ export function SettingsPage() {
   return (
     <div className="page narrow">
       <h1 className="page-title">{t.nav.settings}</h1>
+      <a className="account-card" href={href('account')}>
+        <Icon name="players" size={24} />
+        <span>
+          <strong>{user ? user.name : t.auth.signIn}</strong>
+          {user ? <small dir="ltr">{user.email}</small> : null}
+        </span>
+        <Icon name="forward" size={18} />
+      </a>
       <div className="setting">
         <div>
           <h2>{t.settings.language}</h2>
@@ -307,9 +317,14 @@ export function SettingsPage() {
       <div className="setting">
         <div>
           <h2>{t.about.title}</h2>
-          <p className="muted">
-            {t.about.version}: <span dir="ltr">{VERSION}</span>
-          </p>
+          <a className="version-card" href={href('changelog')}>
+            <VersionLogo />
+            <span>
+              <small>{t.about.version}</small>
+              <strong dir="ltr">{VERSION}</strong>
+            </span>
+            <em>{t.about.changelog}</em>
+          </a>
           <div className="dev">
             {developer.data ? (
               <Avatar token={developer.data.avatar} name={developer.data.name || developer.data.login} />
@@ -336,9 +351,6 @@ export function SettingsPage() {
             </div>
           </div>
         </div>
-        <a className="btn" href={href('changelog')}>
-          {t.about.changelog}
-        </a>
       </div>
     </div>
   );

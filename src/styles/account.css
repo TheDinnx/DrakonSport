@@ -445,3 +445,19 @@ a.btn {
 .facts-grid > div strong {
   overflow-wrap: anywhere;
 }
+
+@media (max-width: 719px) {
+  .acct-head > div:not(.acct-actions) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .acct-head .acct-actions {
+    width: 100%;
+    margin-inline-start: 0;
+  }
+
+  .acct-head .acct-actions .btn {
+    flex: 1;
+  }
+}

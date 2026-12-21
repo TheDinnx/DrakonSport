@@ -185,22 +185,6 @@
 }
 
 @media (max-width: 719px) {
-  .app {
-    transition: grid-template-rows 0.26s ease;
-  }
-
-  body[data-nav='hidden'] .app {
-    grid-template-rows: calc(var(--header) + env(safe-area-inset-top)) minmax(0, 1fr) 0px;
-  }
-
-  .nav {
-    transition: transform 0.26s ease;
-  }
-
-  body[data-nav='hidden'] .nav {
-    transform: translateY(110%);
-  }
-
   .page,
   .acct-scroll,
   .auth,

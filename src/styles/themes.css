@@ -108,14 +108,13 @@ html[data-theme='frost'] {
 .swatch[aria-checked='true'] .swatch-dot::after {
   content: '';
   position: absolute;
-  inset-block-start: 10px;
-  inset-inline-start: 16px;
-  width: 8px;
-  height: 15px;
-  border: solid var(--accent-ink);
-  border-width: 0 3px 3px 0;
-  mix-blend-mode: normal;
-  transform: rotate(45deg);
+  inset: 0;
+  margin: auto;
+  width: 24px;
+  height: 24px;
+  background: var(--accent-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .picker {

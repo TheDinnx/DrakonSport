@@ -606,3 +606,22 @@
   width: 8px;
   height: 8px;
 }
+
+.pl .pl-icon,
+.pl .pl-chip {
+  color: #fff;
+}
+
+.pl .pl-icon svg {
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.6));
+  transition: transform 0.15s;
+}
+
+.pl .pl-icon:active svg {
+  transform: scale(0.82);
+}
+
+.pl .pl-big {
+  background: #fff;
+  color: #0b0c0e;
+}

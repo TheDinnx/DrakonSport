@@ -185,3 +185,239 @@
 .muted a:hover {
   text-decoration: underline;
 }
+
+.account-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-block: 14px 8px;
+  padding: 14px 16px;
+  background: var(--ink-2);
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+}
+
+.account-card span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.account-card small {
+  overflow: hidden;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  text-align: start;
+}
+
+[dir='rtl'] .account-card > svg:last-child {
+  transform: scaleX(-1);
+}
+
+.setting > a.btn {
+  flex: none;
+  justify-self: start;
+  white-space: nowrap;
+}
+
+.brand svg {
+  color: var(--accent);
+  animation: mark-float 3.2s ease-in-out infinite;
+}
+
+.brand svg > path {
+  fill: var(--accent);
+}
+
+.brand[data-effect='off'] svg,
+.brand[data-effect='none'] svg {
+  animation: none;
+}
+
+@keyframes mark-float {
+  50% {
+    transform: translateY(-3px) rotate(-6deg);
+  }
+}
+
+.version-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-block: 12px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--ink-2)), var(--ink-2) 65%);
+  border: 1px solid var(--line-2);
+  border-radius: 18px;
+}
+
+.vlogo {
+  flex: none;
+  overflow: visible;
+  color: var(--accent);
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--spark) 45%, transparent));
+}
+
+.vl-a {
+  stop-color: var(--accent);
+}
+
+.vl-b {
+  stop-color: var(--spark);
+}
+
+.vl-bg {
+  fill: var(--ink-0);
+}
+
+.vl-track,
+.vl-ring {
+  fill: none;
+  stroke-width: 14;
+}
+
+.vl-track {
+  stroke: var(--line-2);
+}
+
+.vl-ring {
+  stroke: url(#vl-fill);
+  stroke-linecap: round;
+  stroke-dasharray: 28 22;
+  transform-origin: 290px 256px;
+  animation: vl-spin 7s linear infinite;
+}
+
+.vl-mark {
+  transform-origin: 290px 256px;
+  transform: scale(0.82);
+  animation: vl-pulse 3.5s ease-in-out infinite;
+}
+
+.vl-shine {
+  transform: skewX(-18deg);
+  animation: vl-shine 3.5s ease-in-out infinite;
+}
+
+@keyframes vl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vl-pulse {
+  50% {
+    transform: scale(0.88);
+  }
+}
+
+@keyframes vl-shine {
+  0%,
+  35% {
+    translate: 0;
+  }
+  75%,
+  100% {
+    translate: 560px;
+  }
+}
+
+.version-card span {
+  display: grid;
+  flex: 1;
+}
+
+.version-card small {
+  color: var(--text-2);
+}
+
+.version-card strong {
+  font-size: 26px;
+  font-weight: 800;
+  text-align: start;
+}
+
+.version-card em {
+  padding: 8px 14px;
+  background: var(--accent);
+  border-radius: 999px;
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dev {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--ink-2);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.dev .avatar {
+  flex: none;
+  margin: 0;
+}
+
+.story {
+  position: relative;
+  min-width: 0;
+}
+
+.story-save {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: color-mix(in srgb, var(--ink-0) 80%, transparent);
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.story > .story-save {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+}
+
+.story-save[aria-pressed='true'] {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.story-save[aria-pressed='true'] svg {
+  fill: currentColor;
+  animation: nav-pop 0.45s ease;
+}
+
+.saved-clear {
+  justify-self: start;
+  margin-block-end: 12px;
+}
+
+.feed-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.feed-tabs .chip {
+  flex: none;
+  white-space: nowrap;
+}
+.feed-tabs {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+.setting > div:has(> .version-card) {
+  flex: 1 1 100%;
+  min-width: 0;
+}

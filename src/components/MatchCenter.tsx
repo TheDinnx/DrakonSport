@@ -2,7 +2,6 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { useApp } from '../i18n';
 import { endpoint, useResource } from '../lib/resource';
 import { useCrestColor } from '../lib/color';
-import { snapOf, toggleMatchFavorite, useFavorites } from '../lib/favorites';
 import { clockText, COUNTDOWN_WINDOW, serverNow, useNow } from '../lib/clock';
 import { countdown, formatLongDate, formatTime } from '../lib/format';
 import type { Lineup, MatchDetail, MatchEvent, Member } from '../types';
@@ -28,7 +27,6 @@ export function MatchCenter({ id, onClose }: Props) {
     enabled: settings.autoRefresh,
   });
 
-  const favorites = useFavorites();
   const homeTint = useCrestColor(data?.fixture.home.id ?? 0);
   const awayTint = useCrestColor(data?.fixture.away.id ?? 0);
   const startMs = data?.fixture.start ? Date.parse(data.fixture.start) : 0;
@@ -68,17 +66,6 @@ export function MatchCenter({ id, onClose }: Props) {
       <div className="mc-league">
         <Crest kind="league" id={fixture.leagueId} name={fixture.league} size={18} />
         <span>{fixture.league}</span>
-        <button
-          type="button"
-          className="star star-inline"
-          aria-pressed={favorites.matches.some((item) => item.id === fixture.id)}
-          aria-label={
-            favorites.matches.some((item) => item.id === fixture.id) ? t.fav.remove : t.fav.add
-          }
-          onClick={() => toggleMatchFavorite(snapOf(fixture))}
-        >
-          <Icon name="star" size={18} />
-        </button>
       </div>
       <div className="mc-score">
         <TeamBlock id={fixture.home.id} name={fixture.home.name} />

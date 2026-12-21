@@ -169,6 +169,18 @@ export function VideoPlayer({ channel, favorite, onFavorite, onNext, onPrevious 
     if (servers.length > 1) probe(servers);
   }, [servers, probe]);
 
+  useEffect(() => {
+    if (!(busy || error) || health[plan.server]?.state !== 'down') return;
+    if (Object.values(health).some((item) => item.state === 'checking')) return;
+    const best = servers
+      .filter((item) => health[item.index]?.state === 'up')
+      .sort((x, y) => (health[x.index]?.ms ?? 1e9) - (health[y.index]?.ms ?? 1e9))[0];
+    if (!best) return;
+    setError(false);
+    setNotice(t.watch.switching);
+    setPlan((now) => ({ server: best.index, relay: false, nonce: now.nonce + 1 }));
+  }, [health, busy, error, plan.server, servers, t]);
+
   const fail = useCallback(() => {
     setPlan((now) => {
       if (!servers[now.server]) return now;

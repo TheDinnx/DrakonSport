@@ -3,7 +3,6 @@ import { Backdrop } from '../components/Backdrop';
 import { Effects } from '../components/Effects';
 import { Icon, Mark } from '../components/Icon';
 import { useApp } from '../i18n';
-import { useAuth } from '../lib/auth';
 import { href, useRoute, type RouteName } from '../lib/router';
 import { NewsPage } from '../pages/NewsPage';
 import { AccountPage } from '../pages/AccountPage';
@@ -24,12 +23,11 @@ const ORDER: RouteName[] = [
   'admin',
   'changelog',
 ];
-const SECTION: Partial<Record<RouteName, RouteName>> = { team: 'players', league: 'players' };
+const SECTION: Partial<Record<RouteName, RouteName>> = { team: 'players', league: 'players', account: 'settings' };
 
 export default function App() {
   const route = useRoute();
   const { t, settings } = useApp();
-  const { user } = useAuth();
 
   const last = useRef<RouteName>(route.name);
   const direction = useRef(1);
@@ -40,36 +38,14 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.body.dataset.nav = 'shown';
   }, [route.name]);
-
-  useEffect(() => {
-    const seen = new WeakMap<EventTarget, number>();
-    let travelled = 0;
-    const onScroll = (event: Event) => {
-      const target = event.target as HTMLElement | Document;
-      const element = target instanceof Document ? document.scrollingElement : (target as HTMLElement);
-      if (!element) return;
-      const now = element.scrollTop;
-      const before = seen.get(target) ?? now;
-      seen.set(target, now);
-      const delta = now - before;
-      if (Math.abs(delta) < 1) return;
-      travelled = Math.sign(delta) === Math.sign(travelled) ? travelled + delta : delta;
-      if (now < 40) document.body.dataset.nav = 'shown';
-      else if (travelled > 14) document.body.dataset.nav = 'hidden';
-      else if (travelled < -14) document.body.dataset.nav = 'shown';
-    };
-    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
-    return () => document.removeEventListener('scroll', onScroll, { capture: true });
-  }, []);
 
   return (
     <div className="app">
       <Backdrop />
       <Effects />
       <header className="top">
-        <a className="brand" href={href('scores')}>
+        <a className="brand" data-effect={settings.effect} href={href('scores')}>
           <Mark />
           <span>{t.brand}</span>
         </a>
@@ -86,9 +62,6 @@ export default function App() {
             </a>
           ))}
         </nav>
-        <a className="account" href={href('account')}>
-          <span>{user ? user.name.split(' ')[0] : t.auth.signIn}</span>
-        </a>
       </header>
       <main
         key={route.name}

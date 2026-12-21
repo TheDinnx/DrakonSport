@@ -28,7 +28,7 @@ export const defaults = (): Settings => ({
   lang: preferredLang(),
   clock: '24',
   autoRefresh: true,
-  theme: 'drakon',
+  theme: 'graphite',
   accent: null,
   effect: 'auto',
   motion: 'slide',

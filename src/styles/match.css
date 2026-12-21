@@ -414,3 +414,19 @@ html[dir='rtl'] .mc-head {
     padding-block-start: 20px;
   }
 }
+
+@media (min-width: 720px) {
+  .center {
+    padding-block-start: 0;
+  }
+
+  .mc-head {
+    top: 0;
+    border-block-start: 0;
+    border-radius: 0 0 18px 18px;
+  }
+}
+
+.lineup-side {
+  min-width: 0;
+}

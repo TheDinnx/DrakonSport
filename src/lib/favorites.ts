@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { Fixture } from '../types';
+import type { Fixture, NewsItem } from '../types';
 
 export interface ChannelSnap {
   id: string;
@@ -20,11 +20,12 @@ export interface MatchSnap {
 export interface Favorites {
   channels: ChannelSnap[];
   matches: MatchSnap[];
+  news: NewsItem[];
 }
 
 const KEY = 'drakon:favorites';
 const EVENT = 'drakon:favorites-changed';
-const EMPTY: Favorites = { channels: [], matches: [] };
+const EMPTY: Favorites = { channels: [], matches: [], news: [] };
 
 let cache: Favorites = EMPTY;
 let raw = '';
@@ -67,7 +68,23 @@ const read = (): Favorites => {
             sport: Number(item.sport) || 1,
           }))
       : [];
-    cache = { channels, matches };
+    const news = Array.isArray(parsed.news)
+      ? parsed.news
+          .filter((item) => item && Number.isFinite(Number(item.id)))
+          .slice(0, 60)
+          .map((item) => ({
+            id: Number(item.id),
+            title: text(item.title, 300),
+            summary: text(item.summary, 600),
+            source: text(item.source, 80),
+            published: text(item.published, 60),
+            publishedAt: typeof item.publishedAt === 'string' ? item.publishedAt : null,
+            body: text(item.body, 8000),
+            image: typeof item.image === 'string' ? item.image : null,
+            url: typeof item.url === 'string' ? item.url : null,
+          }))
+      : [];
+    cache = { channels, matches, news };
   } catch {
     cache = EMPTY;
   }
@@ -129,7 +146,16 @@ export const removeMatchFavorite = (id: number): void => {
   write({ ...now, matches: now.matches.filter((entry) => entry.id !== id) });
 };
 
-export const clearFavorites = (kind: 'channels' | 'matches'): void => {
+export const clearFavorites = (kind: 'channels' | 'matches' | 'news'): void => {
   const now = read();
   write({ ...now, [kind]: [] });
+};
+
+export const toggleNewsFavorite = (item: NewsItem): void => {
+  const now = read();
+  const has = now.news.some((entry) => entry.id === item.id);
+  write({
+    ...now,
+    news: has ? now.news.filter((entry) => entry.id !== item.id) : [item, ...now.news].slice(0, 60),
+  });
 };

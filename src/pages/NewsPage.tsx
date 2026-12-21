@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { Crest } from '../components/Crest';
 import { StoryList } from '../components/NewsList';
 import { Empty, Failed, Loading } from '../components/StatusView';
+import { clearFavorites, useFavorites } from '../lib/favorites';
 import { useApp } from '../i18n';
 import { formatDate, formatStamp } from '../lib/format';
 import { endpoint, useResource } from '../lib/resource';
 import { href } from '../lib/router';
 import type { Highlight, NewsItem, Transfer } from '../types';
 
-type Tab = 'news' | 'buzz' | 'transfers' | 'highlights';
+type Tab = 'news' | 'buzz' | 'transfers' | 'highlights' | 'saved';
 
-const TABS: Tab[] = ['news', 'buzz', 'transfers', 'highlights'];
+const TABS: Tab[] = ['news', 'buzz', 'transfers', 'highlights', 'saved'];
 
 function Articles({ path }: { path: string }) {
   const { lang, t } = useApp();
@@ -22,6 +23,20 @@ function Articles({ path }: { path: string }) {
   if (failed) return <Failed onRetry={reload} status={status} />;
   if (!data || data.items.length === 0) return <Empty text={t.news.empty} />;
   return <StoryList items={data.items} />;
+}
+
+function Saved() {
+  const { t } = useApp();
+  const { news } = useFavorites();
+  if (news.length === 0) return <Empty text={t.fav.noNews} />;
+  return (
+    <>
+      <button type="button" className="btn saved-clear" onClick={() => clearFavorites('news')}>
+        {t.fav.clear}
+      </button>
+      <StoryList items={news} lead={false} />
+    </>
+  );
 }
 
 function Transfers() {
@@ -124,10 +139,11 @@ export function NewsPage() {
             aria-pressed={tab === name}
             onClick={() => setTab(name)}
           >
-            {t.feed[name]}
+            {name === 'saved' ? `★ ${t.fav.title}` : t.feed[name]}
           </button>
         ))}
       </div>
+      {tab === 'saved' ? <Saved /> : null}
       {tab === 'news' ? <Articles path="v1/news" /> : null}
       {tab === 'buzz' ? <Articles path="v1/boom" /> : null}
       {tab === 'transfers' ? <Transfers /> : null}
