@@ -1,11 +1,25 @@
 # Changelog
 
+## 1.7.6 (2026-12-21)
+
+### Fixed
+
+- **api:** remove the failing league table request (672d922)
+
 ## 1.7.5 (2026-12-21)
 
-- **ui:** account moved to the top of settings, animated logo and new player icons
-- **watch:** server checks follow the real stream and switch to a working server
-- **ui:** steady mobile scrolling, tidier lineups and headers
-- **theme:** graphite is the default theme and the About section has a new look
+### Added
+
+- **ui:** account moved to the top of settings, animated logo and new player icons (v175-0)
+- **watch:** server checks follow the real stream and switch to a working server (v175-1)
+
+### Fixed
+
+- **ui:** steady mobile scrolling, tidier lineups and headers (v175-2)
+
+### Style
+
+- **theme:** graphite is the default theme and the About section has a new look (v175-3)
 
 ## 1.7.4 (2026-12-21)
 
