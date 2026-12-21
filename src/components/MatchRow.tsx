@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { useApp } from '../i18n';
-import { snapOf, toggleMatchFavorite, useFavorites } from '../lib/favorites';
 import { clockText, COUNTDOWN_WINDOW, serverNow, useNow } from '../lib/clock';
 import { formatTime } from '../lib/format';
 import { href } from '../lib/router';
@@ -31,8 +30,6 @@ export function MatchRow({ game, selected }: Props) {
     window.dispatchEvent(new Event('drakon:kickoff'));
   }, [started, game.id]);
 
-  const favorites = useFavorites();
-  const starred = favorites.matches.some((item) => item.id === game.id);
   const live = game.status === 'live';
   const done = game.status === 'finished';
   const showScore = game.status !== 'scheduled';
@@ -51,7 +48,6 @@ export function MatchRow({ game, selected }: Props) {
       : 0;
 
   return (
-    <div className="match-wrap" data-starred={starred || undefined}>
     <a
       className="match"
       data-live={live}
@@ -88,15 +84,5 @@ export function MatchRow({ game, selected }: Props) {
         </span>
       </span>
     </a>
-    <button
-      type="button"
-      className="star"
-      aria-pressed={starred}
-      aria-label={starred ? t.fav.remove : t.fav.add}
-      onClick={() => toggleMatchFavorite(snapOf(game))}
-    >
-      <Icon name="star" size={18} />
-    </button>
-    </div>
   );
 }

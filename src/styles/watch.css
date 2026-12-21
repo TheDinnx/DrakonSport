@@ -263,21 +263,6 @@
   margin-inline-start: auto;
 }
 
-.match-wrap {
-  position: relative;
-}
-
-.match-wrap .match {
-  padding-inline-end: 52px;
-}
-
-.match-wrap > .star {
-  position: absolute;
-  top: 50%;
-  inset-inline-end: 8px;
-  transform: translateY(-50%);
-}
-
 .mc-league {
   display: flex;
   align-items: center;
