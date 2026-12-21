@@ -334,6 +334,8 @@ export const en = {
       scan: 'Scan this code with Google Authenticator, Microsoft Authenticator, Aegis or any authenticator app.',
       manual: 'Or type this key in the app',
       openApp: 'Open in authenticator app',
+      paste: 'Paste code',
+      noCode: 'No code found in the clipboard. Copy it from the app and try again.',
       enter: 'Enter the 6 digit code from the app',
       enable: 'Turn on',
       skip: 'Maybe later',

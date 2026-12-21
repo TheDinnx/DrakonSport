@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../i18n';
 import { post } from '../lib/auth';
+import { CodeHelper } from './CodeHelper';
 import { QrCode } from './QrCode';
 
 const lookup = (table: Record<string, string>, code: string | undefined, fallback: string) =>
@@ -127,6 +128,7 @@ export function TwoFactorSetup({
               maxLength={6}
             />
           </label>
+          <CodeHelper onCode={setCode} />
           <button
             type="button"
             className="btn btn-primary btn-wide"
@@ -235,6 +237,7 @@ export function TwoFactorPanel({
               autoComplete="one-time-code"
             />
           </label>
+          <CodeHelper app onCode={setCode} />
           <div className="twofa-actions">
             <button type="button" className="btn btn-primary" disabled={busy || !code} onClick={submit}>
               {t.auth.twofa.confirm}

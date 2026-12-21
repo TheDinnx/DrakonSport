@@ -336,6 +336,8 @@ export const ar: Dictionary = {
       scan: 'امسح هذا الرمز بتطبيق Google Authenticator أو Microsoft Authenticator أو Aegis أو أي تطبيق مصادقة.',
       manual: 'أو اكتب هذا المفتاح داخل التطبيق',
       openApp: 'فتح في تطبيق المصادقة',
+      paste: 'لصق الرمز',
+      noCode: 'ما لكينا رمز بالحافظة. انسخه من التطبيق وجرب مرة ثانية.',
       enter: 'اكتب الرمز المكوّن من 6 أرقام من التطبيق',
       enable: 'تفعيل',
       skip: 'لاحقاً',

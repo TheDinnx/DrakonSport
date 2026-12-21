@@ -1,5 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AccountProfile } from '../components/AccountProfile';
+import { CodeHelper } from '../components/CodeHelper';
 import { TwoFactorSetup } from '../components/TwoFactor';
 import { GithubMark, GoogleMark } from '../components/Icon';
 import { useApp } from '../i18n';
@@ -23,6 +24,16 @@ export function AccountPage() {
   const [challenge, setChallenge] = useState('');
   const [second, setSecond] = useState('');
   const [offer, setOffer] = useState(false);
+
+  const form = useRef<HTMLFormElement>(null);
+  const tried = useRef('');
+  const typed = mode === 'twofa' ? second : mode === 'verify' ? code : '';
+
+  useEffect(() => {
+    if (busy || !/^\d{6}$/.test(typed) || typed === tried.current) return;
+    tried.current = typed;
+    form.current?.requestSubmit();
+  }, [typed, busy]);
 
   useEffect(() => {
     if (!user && route.name === 'account' && route.param === '2fa') setMode('twofa');
@@ -128,7 +139,7 @@ export function AccountPage() {
 
   return (
     <div className="auth">
-      <form className="auth-card" onSubmit={submit} noValidate>
+      <form ref={form} className="auth-card" onSubmit={submit} noValidate>
         <h1>{title}</h1>
         {mode === 'verify' ? (
           <p className="muted">
@@ -201,6 +212,8 @@ export function AccountPage() {
         </label>
         )}
 
+        {mode === 'twofa' ? <CodeHelper app onCode={setSecond} /> : null}
+
         {needsCode ? (
           <label className="field">
             <span>{t.auth.code}</span>
@@ -215,6 +228,8 @@ export function AccountPage() {
             />
           </label>
         ) : null}
+
+        {needsCode ? <CodeHelper onCode={setCode} /> : null}
 
         {mode === 'signin' || mode === 'signup' || mode === 'reset' ? (
           <label className="field">
