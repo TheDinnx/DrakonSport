@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.8.2",
+    "date": "2026-12-21",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "ui",
+        "text": "dragon and football app icon",
+        "ar": "أيقونة التنين الملتف حول الكرة",
+        "hash": "fcb8134",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.8.1",
     "date": "2026-12-21",
     "entries": [

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.2 (2026-12-21)
+
+### Fixed
+
+- **ui:** dragon and football app icon (fcb8134)
+
 ## 1.8.1 (2026-12-21)
 
 ### Fixed
