@@ -435,3 +435,13 @@ a.btn {
   font-size: 14px;
   letter-spacing: 0.04em;
 }
+
+.acct-card .group-name {
+  margin: 8px 0 0;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--line);
+}
+
+.facts-grid > div strong {
+  overflow-wrap: anywhere;
+}

@@ -1,5 +1,5 @@
 .ad-page {
-  max-width: 1040px;
+  --page-max: 1040px;
 }
 
 .ad {

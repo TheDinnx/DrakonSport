@@ -1,13 +1,16 @@
 .page {
+  --page-max: 920px;
+  --page-gutter: clamp(14px, 3vw, 32px);
+  width: 100%;
   height: 100%;
   overflow-y: auto;
-  max-width: 920px;
-  margin-inline: auto;
-  padding: 32px clamp(14px, 3vw, 32px) 64px;
+  overscroll-behavior: contain;
+  padding: 32px max(var(--page-gutter), calc((100% - var(--page-max)) / 2)) 64px;
+  scrollbar-gutter: stable;
 }
 
 .page.narrow {
-  max-width: 680px;
+  --page-max: 680px;
 }
 
 .feed {
