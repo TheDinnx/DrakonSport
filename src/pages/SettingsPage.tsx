@@ -1,3 +1,4 @@
+import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { useApp } from '../i18n';
 import { useResource } from '../lib/resource';
@@ -52,7 +53,7 @@ export function SettingsPage() {
   const { settings, update, t } = useApp();
   const patch = (value: Partial<SettingsShape>) => update(value);
   const favorites = useFavorites();
-  const developer = useResource<{ name: string; login: string; bio: string; url: string }>('/api/v1/developer');
+  const developer = useResource<{ name: string; login: string; bio: string; url: string; avatar: string | null }>('/api/v1/developer');
   const when = (iso: string | null) =>
     iso
       ? new Intl.DateTimeFormat(settings.lang === 'ar' ? 'ar-IQ' : 'en-GB', {
@@ -305,24 +306,29 @@ export function SettingsPage() {
             {t.about.version}: <span dir="ltr">{VERSION}</span>
           </p>
           <div className="dev">
-            <p className="muted">
-              {t.about.developer}:{' '}
-              <strong className="dev-name">
-                {developer.data?.name || (developer.data ? `@${developer.data.login}` : '...')}
-              </strong>
-            </p>
             {developer.data ? (
-              <a
-                className="link"
-                href={developer.data.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                dir="ltr"
-              >
-                @{developer.data.login}
-              </a>
+              <Avatar token={developer.data.avatar} name={developer.data.name || developer.data.login} />
             ) : null}
-            {developer.data?.bio ? <p className="muted dev-bio">{developer.data.bio}</p> : null}
+            <div className="dev-info">
+              <p className="muted">
+                {t.about.developer}:{' '}
+                <strong className="dev-name">
+                  {developer.data?.name || (developer.data ? `@${developer.data.login}` : '...')}
+                </strong>
+              </p>
+              {developer.data ? (
+                <a
+                  className="link"
+                  href={developer.data.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                >
+                  @{developer.data.login}
+                </a>
+              ) : null}
+              {developer.data?.bio ? <p className="muted dev-bio">{developer.data.bio}</p> : null}
+            </div>
           </div>
         </div>
         <a className="btn" href={href('changelog')}>

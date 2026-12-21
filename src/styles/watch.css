@@ -446,3 +446,20 @@
 .dev-bio {
   max-width: 52ch;
 }
+
+.dev {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dev .avatar {
+  width: 64px;
+  height: 64px;
+}
+
+.dev-info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}

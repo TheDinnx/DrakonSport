@@ -3,6 +3,7 @@ import { useApp } from '../i18n';
 import { useAuth } from '../lib/auth';
 import { formatStamp } from '../lib/format';
 import { go } from '../lib/router';
+import { Avatar } from './Avatar';
 import { providerLabel } from '../lib/labels';
 import { GithubMark, GoogleMark, GoogleWord } from './Icon';
 import { TwoFactorPanel } from './TwoFactor';
@@ -14,20 +15,6 @@ interface Profiles {
 }
 
 const iso = (seconds: number): string => (seconds ? new Date(seconds * 1000).toISOString() : '');
-
-function Avatar({ token, name }: { token: string | null; name: string }) {
-  const [broken, setBroken] = useState(false);
-  if (!token || broken) return <span className="avatar avatar-ph">{name.slice(0, 1).toUpperCase()}</span>;
-  return (
-    <img
-      className="avatar"
-      src={`/api/m/raw/${token}`}
-      alt=""
-      referrerPolicy="no-referrer"
-      onError={() => setBroken(true)}
-    />
-  );
-}
 
 function Facts({ rows }: { rows: { label: string; value: string | number | null | undefined }[] }) {
   const shown = rows.filter((row) => row.value !== '' && row.value !== null && row.value !== undefined);
