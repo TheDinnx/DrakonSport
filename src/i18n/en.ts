@@ -100,7 +100,6 @@ export const en = {
     suggestedTeams: 'Suggested teams',
     value: 'Market value',
     contract: 'Contract until',
-    photo: 'Full size photo',
     back: 'Back to results',
     gk: 'Goalkeeper',
     df: 'Defender',

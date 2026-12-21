@@ -175,10 +175,6 @@
   font-weight: 600;
 }
 
-.pill-link {
-  color: var(--accent-strong);
-}
-
 .pill-flag {
   padding-inline: 8px;
 }

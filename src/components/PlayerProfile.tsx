@@ -77,14 +77,6 @@ export function PlayerProfile({ id }: { id: number }) {
                 <Flag id={countryId} size={16} />
               </span>
             ) : null}
-            <a
-              className="pill pill-link"
-              href={`/api/m/player/${id}?s=2160`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.players.photo}
-            </a>
           </div>
         </div>
       </header>

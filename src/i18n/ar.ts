@@ -102,7 +102,6 @@ export const ar: Dictionary = {
     suggestedTeams: 'فرق مقترحة',
     value: 'القيمة السوقية',
     contract: 'العقد حتى',
-    photo: 'الصورة بالحجم الكامل',
     back: 'العودة إلى النتائج',
     gk: 'حارس مرمى',
     df: 'مدافع',
