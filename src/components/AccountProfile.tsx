@@ -133,15 +133,11 @@ export function AccountProfile() {
           <h3 className="acct-section">
             <GithubMark /> {p.github}
           </h3>
-          <div className="acct-head">
-            <Avatar token={github.data.avatar} name={String(github.data.login || '?')} />
-            <div className="acct-title">
-              <h2>{github.data.name || github.data.login}</h2>
-              <a className="link" href={String(github.data.url || '#')} target="_blank" rel="noopener noreferrer" dir="ltr">
-                @{github.data.login}
-              </a>
-              {github.data.bio ? <p>{github.data.bio}</p> : null}
-            </div>
+          <div className="acct-title">
+            <a className="link" href={String(github.data.url || '#')} target="_blank" rel="noopener noreferrer" dir="ltr">
+              @{github.data.login}
+            </a>
+            {github.data.bio ? <p>{github.data.bio}</p> : null}
           </div>
           <Facts
             rows={[
@@ -213,15 +209,6 @@ export function AccountProfile() {
           <h3 className="acct-section" data-brand="google">
             <GoogleMark size={20} /> <GoogleWord />
           </h3>
-          <div className="acct-head">
-            <Avatar token={google.data.avatar} name={String(google.data.name || '?')} />
-            <div className="acct-title">
-              <h2>{google.data.name}</h2>
-              <p className="muted" dir="ltr">
-                {google.data.email}
-              </p>
-            </div>
-          </div>
           <Facts
             rows={[
               { label: p.givenName, value: google.data.givenName },
