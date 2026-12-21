@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.1 (2026-12-21)
+
+### Fixed
+
+- **ui:** spinning ring around the logo and a larger developer picture (848a031)
+- **ui:** replace the app icon (d573e97)
+
 ## 1.8.0 (2026-12-21)
 
 ### Added
