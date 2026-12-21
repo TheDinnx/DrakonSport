@@ -7,7 +7,23 @@ seasonal effects like snow. Built on Cloudflare Pages, Functions and D1 with Rea
 
 Live: https://dspn.pages.dev
 
-## What is inside
+## Contents
+
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Accounts and sign in](#accounts-and-sign-in)
+- [Admin](#admin)
+- [Channels](#channels)
+- [Watch](#watch)
+- [API](#api)
+- [Themes and settings](#themes-and-settings)
+- [Project layout](#project-layout)
+- [Security](#security)
+- [Commands](#commands)
+
+## Features
 
 - **Scores:** pick a sport (football, basketball, tennis, handball, American football, ice hockey, baseball, volleyball,
   rugby, or all sports), a day, and filter by live, finished, upcoming, on TV or favorites. Games that have not started
@@ -15,7 +31,7 @@ Live: https://dspn.pages.dev
   switch to "Started" and refresh on their own when the whistle goes.
 - **Match center:** overview, lineups on a pitch, statistics and a forecast. Sports without draws hide the draw column.
 - **News:** a clean feed with a full screen reader on phones.
-- **Watch:** a custom player and a fast channel list. See the Watch section below.
+- **Watch:** a custom player and a fast channel list. See [Watch](#watch).
 - **Favorites:** star channels (one by one or many at once) and matches. Everything you starred is managed from Settings.
 - **Accounts:** email and password with emailed codes, or GitHub and Google. Optional two step verification with an
   authenticator app and recovery codes. The account page shows your profile once, your sign in details, and what each
@@ -23,7 +39,7 @@ Live: https://dspn.pages.dev
 - **Settings:** language, clock, themes, accent color, backdrop, motion, refresh, favorites, version and developer card.
 - **Admin:** channels (import, schedule, bulk actions) and users, behind GitHub sign in.
 
-## Stack
+## Tech stack
 
 - **Frontend:** React 19, Vite, hand written CSS, English and Arabic with full RTL.
 - **Edge API:** Pages Functions. The browser never talks to the data provider; every request goes through `/api`.
@@ -33,7 +49,28 @@ Live: https://dspn.pages.dev
 - **Channels:** managed from the admin panel, stored in D1, visible only to signed in users.
 - **Player:** hls.js for HLS, mpegts.js for raw MPEG-TS, the native element for MP4 and WebM.
 
-## Setup
+## Getting started
+
+### Local development
+
+Node 22.19 or newer is required by Wrangler (`nvm use` reads `.nvmrc`).
+
+```sh
+bun install
+bun run setup
+```
+
+`setup` creates `.dev.vars` with a random `SESSION_PEPPER` and `DEV_ECHO_CODE=1`, then prepares the local database.
+Open `.dev.vars` and fill in `DATA_ORIGIN` and `MEDIA_ORIGIN`; without them the scores pages answer 503.
+
+```sh
+bun run dev:full
+```
+
+`dev:full` serves the API and the Vite app together on http://localhost:8788. With `DEV_ECHO_CODE=1` verification
+codes are printed in the terminal instead of being emailed.
+
+### First deploy
 
 ```sh
 bun install
@@ -47,6 +84,21 @@ Copy the printed `database_id` into `wrangler.toml`, then:
 bun run db:remote
 bun run deploy
 ```
+
+Add the secrets from [Configuration](#configuration) before you open the site.
+
+### Deploy from GitHub
+
+Create a Pages project, not a Worker: Workers & Pages, Create, then "Looking to deploy Pages? Get started", Import an
+existing Git repository.
+
+1. Build command `bun run build`, output directory `dist`.
+2. Deploy command: leave it empty, or use `npx wrangler pages deploy dist --project-name dspn`. Never `wrangler deploy`.
+3. Settings, Builds, Variables and secrets: `D1_DATABASE_ID` with the id printed by `bun run go`.
+4. Settings, Variables and secrets, Production, as Secret: the variables from the table below.
+5. Open `/api/v1/health` on the deployed site to confirm the data, database and provider are reachable.
+
+## Configuration
 
 ### Secrets
 
@@ -64,44 +116,36 @@ Set these in the Cloudflare dashboard (Pages project, Settings, Variables and Se
 | `GITHUB_CLIENT_SECRET` | Client secret of the same GitHub OAuth app             |
 | `GOOGLE_CLIENT_ID`     | Client ID of the Google OAuth client                   |
 | `GOOGLE_CLIENT_SECRET` | Client secret of the same Google OAuth client          |
-| `BREVO_API_KEY`        | Free Brevo key used to send verification codes         |
-| `MAIL_FROM`            | Sender address verified in Brevo                       |
 
-Optional: `SOURCE_UTC_OFFSET` (default `+03:00`, also decides which weekday channel schedules use), `SOURCE_TZ_ID`,
-`SOURCE_COUNTRY_ID`, `ADMIN_GITHUB_LOGIN` (default `TheDinnx`), `ADMIN_GITHUB_EMAIL` (default `ssdcv101@gmail.com`),
-`DEVELOPER_GITHUB` (the GitHub user shown in About, default `TheDinnx`).
+### Optional variables
 
-### Email codes without paid tools
+- `SOURCE_UTC_OFFSET` (default `+03:00`, also decides which weekday channel schedules use)
+- `SOURCE_TZ_ID` and `SOURCE_COUNTRY_ID`
+- `ADMIN_GITHUB_LOGIN` (default `TheDinnx`) and `ADMIN_GITHUB_EMAIL` (default `ssdcv101@gmail.com`)
+- `DEVELOPER_GITHUB`, the GitHub user shown in About (default `TheDinnx`)
 
-1. Create a free Brevo account (300 emails per day).
-2. Verify one sender address under Senders and IP.
-3. Create an API key and store it as `BREVO_API_KEY`; put the verified address in `MAIL_FROM`.
+### Email codes
 
-### Local development
+Verification codes need no mail provider account, no sender address to verify and no API key, so there is nothing to add
+to the secrets table for them. See [How verification works](#how-verification-works).
 
-Node 22.19 or newer is required by Wrangler (`nvm use` reads `.nvmrc`). Then:
+## Accounts and sign in
 
-```sh
-bun install
-bun run setup
-```
+### Email and password
 
-`setup` creates `.dev.vars` with a random `SESSION_PEPPER` and `DEV_ECHO_CODE=1`, then prepares the local database.
-Open `.dev.vars` and fill in `DATA_ORIGIN` and `MEDIA_ORIGIN`; without them the scores pages answer 503.
+Sign up with a display name, email and a password of at least eight characters. A six digit code is sent to the address
+to confirm it. Forgotten passwords use the same code flow.
 
-```sh
-bun run dev:full
-```
+### How verification works
 
-`dev:full` serves the API and the Vite app together on http://localhost:8788. With `DEV_ECHO_CODE=1` verification
-codes are printed in the terminal instead of being emailed.
+There are two separate checks, and each one is used where it fits:
 
-## Sign in
+1. **Email code.** Signing up and resetting a password send a six digit code to the address. The code is stored hashed,
+   expires in ten minutes and locks after five wrong tries.
+2. **Authenticator app.** When two step verification is on, signing in asks for the app code after the password. A
+   recovery code works once in its place. See [Two step verification](#two-step-verification).
 
-### Email
-
-Sign up with a display name, email and a password of at least eight characters. A six digit code is emailed and expires in
-ten minutes. Forgotten passwords use the same code flow.
+While developing locally, `DEV_ECHO_CODE=1` prints the codes in the terminal instead of sending them.
 
 ### GitHub and Google
 
@@ -110,7 +154,7 @@ Both are OAuth sign in. Create the apps and set the callbacks to:
 - GitHub: `https://YOUR-SITE/api/auth/github/callback` (Settings, Developer settings, OAuth Apps)
 - Google: `https://YOUR-SITE/api/auth/google/callback` (Google Cloud Console, Credentials, OAuth client)
 
-Store the client IDs and secrets as the variables in the table above. The account page then shows what each provider
+Store the client IDs and secrets as the variables in the secrets table. The account page then shows what each provider
 shared with the site, such as name, verified email, followers and recent repositories for GitHub.
 
 ### Two step verification
@@ -126,9 +170,12 @@ AES-GCM and never leave the server after setup.
 
 ## Admin
 
-Open `/#/admin` and press Continue with GitHub. Access is granted only when the GitHub login is `TheDinnx` and
-`ssdcv101@gmail.com` is a verified email on that GitHub account. Any other account is rejected. Admin sessions last 12
-hours. Run `bun run db:remote` once so the `admin_sessions` table exists, then deploy.
+1. The panel uses the same GitHub OAuth app as sign in, see [GitHub and Google](#github-and-google).
+2. Run `bun run db:remote` once so the `admin_sessions` table exists, then deploy.
+3. Open `/#/admin` and press Continue with GitHub.
+
+Access is granted only when the GitHub login is `TheDinnx` and `ssdcv101@gmail.com` is a verified email on that GitHub
+account. Any other account is rejected. Admin sessions last 12 hours.
 
 The Users tab lists accounts with their sign in method and lets you remove one.
 
@@ -142,6 +189,7 @@ In Admin, Channels, Import a playlist, pick one or many files. Supported formats
 - **JSON** in any of these shapes: categories with channel lists, a flat list, or an object with a `channels` array. Names,
   links, logos and groups are read from common keys (`name`, `title`, `url`, `stream`, `logo`, `icon`, `group`,
   `category`, and similar). A channel can carry extra servers in `servers`, `sources` or `urls`.
+- **TXT and CSV** lines such as `Name, https://link` or `Name | https://link`.
 
 ```json
 {
@@ -156,8 +204,6 @@ In Admin, Channels, Import a playlist, pick one or many files. Supported formats
   }
 }
 ```
-
-- **TXT and CSV** lines such as `Name, https://link` or `Name | https://link`.
 
 If a file is not recognised as M3U or JSON but contains links, the panel asks whether to convert it to JSON in the same
 layout as above, or to M3U. It imports the converted channels right away and offers the converted file to download.
@@ -244,9 +290,9 @@ functions/
   api/          data proxy, auth, admin, v1 endpoints (channels, play, relay, ping, time, developer)
 ```
 
-## Security notes
+## Security
 
-- Provider addresses, mail keys, session pepper and stream URLs are only read on the server.
+- Provider addresses, session pepper and stream URLs are only read on the server.
 - Passwords use PBKDF2 with a random salt. Codes are hashed, expire in ten minutes and lock after five tries.
 - Sessions are random 256 bit tokens, stored hashed, delivered in an HttpOnly `__Host-` cookie.
 - Two step verification secrets are encrypted at rest; recovery codes are stored hashed and work once.
@@ -255,20 +301,10 @@ functions/
 - Anything the browser receives can be read by the user. A direct stream address shown to a viewer can be seen in their
   network tab; protect streams at the source with token authentication when you can.
 
-## Cloudflare Pages from GitHub
-
-Create a Pages project, not a Worker: Workers & Pages, Create, then "Looking to deploy Pages? Get started", Import an existing Git repository.
-
-- Build command `bun run build`, output directory `dist`.
-- Deploy command: leave it empty, or use `npx wrangler pages deploy dist --project-name dspn`. Never `wrangler deploy`.
-- Settings, Builds, Variables and secrets: `D1_DATABASE_ID` with the id printed by `bun run go`.
-- Settings, Variables and secrets, Production, as Secret: the variables from the table above.
-- Open `/api/v1/health` on the deployed site to confirm the data, database and provider are reachable.
-
 ## Commands
 
 ```sh
-bun run keys      asks for the GitHub token, GitHub and Google sign in, and Brevo mail, explains each one, saves them on your computer
+bun run keys      asks for the GitHub token and the GitHub and Google sign in, explains each one, saves them on your computer
 bun run fix       commits with clear messages, makes a release and tag, pushes to GitHub, sets up the database and deploys
 bun run go        same, but Cloudflare builds from GitHub instead of deploying from your computer
 bun run doctor    shows what works on the live site and what is still missing
