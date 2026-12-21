@@ -342,7 +342,9 @@ export function SettingsPage() {
         <div>
           <h2>{t.about.title}</h2>
           <a className="version-card" href={href('changelog')}>
-            <VersionLogo />
+            <div className="dev-ring">
+              <VersionLogo size={86} />
+            </div>
             <span>
               <small>{t.about.version}</small>
               <strong dir="ltr">{VERSION}</strong>

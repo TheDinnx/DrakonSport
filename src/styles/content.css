@@ -354,8 +354,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 76px;
-  height: 76px;
+  width: 96px;
+  height: 96px;
   filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--spark) 45%, transparent));
 }
 
@@ -370,12 +370,22 @@
   animation: vl-spin 7s linear infinite;
 }
 
+.version-card .vlogo {
+  border-radius: 50%;
+}
+
 .dev .dev-ring .avatar {
-  width: 62px;
-  height: 62px;
+  width: 86px;
+  height: 86px;
   border: 0;
   border-radius: 50%;
   object-fit: cover;
+}
+
+@keyframes vl-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .dev-info {
