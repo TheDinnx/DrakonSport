@@ -3,7 +3,6 @@ import { baseQuery, parseLang } from '../core/env';
 import {
   leagueMap,
   shapeFixture,
-  shapeGroups,
   shapeMatch,
   shapeNews,
   shapeBoom,
@@ -14,7 +13,6 @@ import {
   shapeTeam,
   shapeTransfers,
   shapePlayerProfile,
-  shapeTable,
 } from '../core/normalize';
 import { githubConfigured } from '../core/admin-session';
 import { mailStatus } from '../core/mail';
@@ -24,7 +22,6 @@ import {
   pull,
   pullMedia,
   pullRawMedia,
-  pullTable,
   UpstreamError,
 } from '../core/provider';
 
@@ -185,13 +182,6 @@ async function route(request: Request, baseEnv: Env, segments: string[]): Promis
     return json(shaped, shaped.fixture.status === 'live' ? 10 : 60);
   }
 
-  if (name === 'table' && segments[2]) {
-    const comp = segments[2];
-    if (!/^\d{1,9}$/.test(comp)) return fail(400, 'bad_id');
-    const data = await pullTable(env, lang, comp);
-    return json({ rows: shapeTable(data) }, 300);
-  }
-
   if (name === 'players') {
     const term = (url.searchParams.get('q') || '').trim().slice(0, 60);
     if (term.length < 2) return json({ items: [], teams: [], leagues: [] }, 60);
@@ -264,9 +254,7 @@ async function route(request: Request, baseEnv: Env, segments: string[]): Promis
   if (name === 'league' && segments[2]) {
     const id = segments[2];
     if (!/^\d{1,9}$/.test(id)) return fail(400, 'bad_id');
-    const [table, games] = await Promise.all([
-      pullTable(env, lang, id).catch(() => null),
-      pull<any>(env, 'Data/Games/', lang, {
+    const games = await pull<any>(env, 'Data/Games/', lang, {
         competitions: id,
         FullCurrTime: 'true',
         onlyvideos: 'false',
@@ -274,8 +262,7 @@ async function route(request: Request, baseEnv: Env, segments: string[]): Promis
         light: 'false',
         FromDate: shiftedDay(-7),
         ToDate: shiftedDay(7),
-      }).catch(() => null),
-    ]);
+      }).catch(() => null);
     const leagues = leagueMap(games);
     const fixtures = ((games?.Games as any[]) || [])
       .map((g) => shapeFixture(g, leagues, offset))
@@ -284,8 +271,8 @@ async function route(request: Request, baseEnv: Env, segments: string[]): Promis
       {
         id: Number(id),
         name: leagues.get(Number(id)) || '',
-        rows: shapeTable(table),
-        groups: shapeGroups(table),
+        rows: [],
+        groups: [],
         games: fixtures,
       },
       120,

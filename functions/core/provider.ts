@@ -66,32 +66,6 @@ const MEDIA_KINDS: Record<string, string> = {
   broadcaster: 'Broadcasters',
 };
 
-export async function pullTable<T = any>(env: Env, lang: Lang, comp: string): Promise<T> {
-  const plans: Array<[Lang, boolean]> = [
-    [lang, false],
-    [lang, true],
-    ['ar', true],
-  ];
-  let failure: unknown = null;
-  let empty: T | null = null;
-  for (const [tongue, lean] of plans) {
-    try {
-      const data = await pull<any>(
-        env,
-        'Data/Competitions/Tables/',
-        tongue,
-        { competitions: comp },
-        lean,
-      );
-      if ((data?.Tables || []).some((table: any) => table?.TableRows?.length)) return data as T;
-      empty = data as T;
-    } catch (error) {
-      failure = error;
-    }
-  }
-  if (empty) return empty;
-  throw failure instanceof Error ? failure : new UpstreamError(0);
-}
 
 export async function pullMedia(
   env: Env,

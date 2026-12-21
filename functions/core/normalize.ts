@@ -215,11 +215,6 @@ const tableRows = (rows: any[]) =>
     }))
     .sort((x, y) => x.rank - y.rank);
 
-export function shapeTable(data: any) {
-  const filled = (data?.Tables || []).find((table: any) => table?.TableRows?.length);
-  return tableRows(filled?.TableRows || []);
-}
-
 export function shapeGroups(data: any) {
   return (data?.Tables || [])
     .filter((table: any) => table?.TableRows?.length)

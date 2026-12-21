@@ -97,16 +97,6 @@ const probes: Probe[] = [
     },
   },
   {
-    label: 'league table',
-    run: async () => {
-      const body = (await data('Data/Competitions/Tables/', 'en', { competitions: '7' })) as Record<
-        string,
-        unknown
-      >;
-      return `keys: ${Object.keys(body).slice(0, 5).join(', ') || 'none'}`;
-    },
-  },
-  {
     label: 'news',
     run: async () => {
       const body = (await data('Data/Dashboard/Light/', 'en', {
