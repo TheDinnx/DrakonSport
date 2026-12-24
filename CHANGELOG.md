@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.1 (2026-12-24)
+
+### Fixed
+
+- **ui:** the icon background follows the theme and pictures refresh sooner (08054fb)
+
 ## 1.9.0 (2026-12-24)
 
 ### Added

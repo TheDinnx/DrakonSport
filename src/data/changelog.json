@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.9.1",
+    "date": "2026-12-24",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "ui",
+        "text": "the icon background follows the theme and pictures refresh sooner",
+        "ar": "خلفية الأيقونة تتبع لون الثيم وصورة الحساب تتحدث أسرع",
+        "hash": "08054fb",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.9.0",
     "date": "2026-12-24",
     "entries": [
