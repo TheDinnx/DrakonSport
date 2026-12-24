@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.9.3",
+    "date": "2026-12-24",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "ui",
+        "text": "spread the effects again after a resize and enlarge the GitHub title",
+        "ar": "توزيع التأثير على كل الشاشة بعد تغيير الحجم وتكبير كلمة GitHub",
+        "hash": "087e813",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.9.2",
     "date": "2026-12-24",
     "entries": [

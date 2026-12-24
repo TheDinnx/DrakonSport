@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.3 (2026-12-24)
+
+### Fixed
+
+- **ui:** spread the effects again after a resize and enlarge the GitHub title (087e813)
+
 ## 1.9.2 (2026-12-24)
 
 ### Fixed
