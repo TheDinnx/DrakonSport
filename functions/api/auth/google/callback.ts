@@ -7,7 +7,7 @@ import {
   userForEmail,
 } from '../../../core/oauth';
 import { allow } from '../../../core/security';
-import { googleProfile, saveProfile } from '../../../core/profile';
+import { saveGoogleLogin } from '../../../core/profile';
 import { enter } from '../../../core/twofactor';
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
@@ -36,7 +36,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       }).toString(),
       signal: AbortSignal.timeout(10000),
     });
-    const granted = (await exchange.json().catch(() => ({}))) as { access_token?: string };
+    const granted = (await exchange.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string };
     if (!granted.access_token) return fail('failed');
 
     const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
@@ -52,7 +52,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     if (!profile.email || profile.email_verified !== true) return fail('no_email');
 
     const id = await userForEmail(env, profile.email.toLowerCase(), profile.name || '', 'google');
-    await saveProfile(env, id, 'google', googleProfile(full));
+    await saveGoogleLogin(env, id, full, granted.refresh_token);
     const entry = await enter(env, id);
     return entry.kind === 'challenge'
       ? done('/#/account/2fa', [entry.cookie])

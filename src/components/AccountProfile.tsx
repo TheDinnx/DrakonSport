@@ -50,6 +50,8 @@ export function AccountProfile() {
 
   useEffect(() => {
     load();
+    window.addEventListener('focus', load);
+    return () => window.removeEventListener('focus', load);
   }, [load]);
 
   if (failed) {
@@ -78,7 +80,7 @@ export function AccountProfile() {
     <div className="acct">
       <section className="acct-card">
         <div className="acct-head">
-          <Avatar token={avatar} name={data.user.name} />
+          <Avatar key={avatar} token={avatar} name={data.user.name} />
           <div className="acct-title">
             <h1>{data.user.name}</h1>
             <p className="muted" dir="ltr">

@@ -16,7 +16,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       response_type: 'code',
       scope: 'openid email profile',
       state,
-      prompt: 'select_account',
+      access_type: 'offline',
+      prompt: 'select_account consent',
     });
     return redirect(`https://accounts.google.com/o/oauth2/v2/auth?${query.toString()}`, [
       googleStateCookie(state),

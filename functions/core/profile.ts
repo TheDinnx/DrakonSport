@@ -1,5 +1,6 @@
 import type { Env } from './env';
 import { plainToken } from './provider';
+import { seal, unseal } from './vault';
 
 type Data = Record<string, unknown>;
 
@@ -81,15 +82,78 @@ export async function saveProfile(
     .run();
 }
 
+const REFRESH_AFTER = 3600;
+const SEAL_NAME = 'GOOGLE_REFRESH';
+
+type Sealed = { iv: string; cipher: string };
+
+const storedGoogle = async (env: Env, userId: string) => {
+  const row = await env.DB.prepare(
+    "SELECT data, updated FROM user_profiles WHERE user_id = ? AND provider = 'google'",
+  )
+    .bind(userId)
+    .first<{ data: string; updated: number }>();
+  return row ? { data: JSON.parse(row.data) as Data, updated: row.updated } : null;
+};
+
+export async function saveGoogleLogin(env: Env, userId: string, info: any, token?: string): Promise<void> {
+  let refresh: unknown;
+  if (token && env.VAULT_KEY && env.VAULT_KEY.length >= 32) refresh = await seal(env, SEAL_NAME, token);
+  else refresh = (await storedGoogle(env, userId).catch(() => null))?.data.refresh;
+  await saveProfile(env, userId, 'google', { ...googleProfile(info), refresh });
+}
+
+async function refreshGoogle(env: Env, userId: string): Promise<void> {
+  const stored = await storedGoogle(env, userId);
+  const sealed = stored?.data.refresh as Sealed | undefined;
+  if (!stored || !sealed || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return;
+  if (Math.floor(Date.now() / 1000) - stored.updated < REFRESH_AFTER) return;
+
+  const exchange = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+    body: new URLSearchParams({
+      client_id: env.GOOGLE_CLIENT_ID,
+      client_secret: env.GOOGLE_CLIENT_SECRET,
+      refresh_token: await unseal(env, SEAL_NAME, sealed),
+      grant_type: 'refresh_token',
+    }).toString(),
+    signal: AbortSignal.timeout(5000),
+  });
+  const granted = (await exchange.json().catch(() => ({}))) as { access_token?: string; error?: string };
+  let next: Data = stored.data;
+  if (granted.access_token) {
+    const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+      headers: { Authorization: `Bearer ${granted.access_token}` },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (response.ok) next = { ...googleProfile(await response.json()), refresh: sealed };
+  } else if (granted.error === 'invalid_grant') {
+    next = { ...stored.data, refresh: undefined };
+  }
+  await saveProfile(env, userId, 'google', next);
+}
+
+const freshAvatar = (env: Env, value: unknown): string | null => {
+  if (typeof value === 'string' && value.startsWith('https://avatars.githubusercontent.com/')) {
+    const url = new URL(value);
+    url.searchParams.set('t', String(Math.floor(Date.now() / 1000 / REFRESH_AFTER)));
+    return plainToken(env, url.href);
+  }
+  return plainToken(env, value);
+};
+
 const withAvatar = (env: Env, data: Data): Data => {
-  const next: Data = { ...data, avatar: plainToken(env, data.avatar) };
+  const next: Data = { ...data, avatar: freshAvatar(env, data.avatar) };
+  delete next.refresh;
   if (Array.isArray(data.orgs)) {
-    next.orgs = data.orgs.map((org: any) => ({ ...org, avatar: plainToken(env, org.avatar) }));
+    next.orgs = data.orgs.map((org: any) => ({ ...org, avatar: freshAvatar(env, org.avatar) }));
   }
   return next;
 };
 
 export async function loadProfiles(env: Env, userId: string) {
+  await refreshGoogle(env, userId).catch(() => undefined);
   const rows = await env.DB.prepare(
     'SELECT provider, data, updated FROM user_profiles WHERE user_id = ? ORDER BY provider',
   )
