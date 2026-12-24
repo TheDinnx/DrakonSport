@@ -82,7 +82,7 @@ export async function saveProfile(
     .run();
 }
 
-const REFRESH_AFTER = 3600;
+const REFRESH_AFTER = 300;
 const SEAL_NAME = 'GOOGLE_REFRESH';
 
 type Sealed = { iv: string; cipher: string };

@@ -397,3 +397,8 @@
 .dev .link {
   color: var(--accent);
 }
+
+.app-mark {
+  background: var(--ink-3);
+  border-radius: 22%;
+}
