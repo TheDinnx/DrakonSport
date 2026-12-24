@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.4 (2026-12-24)
+
+### Fixed
+
+- **ui:** gray background for the app icon (1fba10f)
+
 ## 1.8.3 (2026-12-24)
 
 ### Fixed

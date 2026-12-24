@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.8.4",
+    "date": "2026-12-24",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "ui",
+        "text": "gray background for the app icon",
+        "ar": "خلفية رصاصية للأيقونة",
+        "hash": "1fba10f",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.8.3",
     "date": "2026-12-24",
     "entries": [
