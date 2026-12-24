@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.9.0",
+    "date": "2026-12-24",
+    "entries": [
+      {
+        "type": "feat",
+        "scope": "account",
+        "text": "keep the profile picture in step with Google and GitHub",
+        "ar": "صورة الحساب تتحدث وحدها من كوكل وكيتهاب",
+        "hash": "4408b1d",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.8.4",
     "date": "2026-12-24",
     "entries": [

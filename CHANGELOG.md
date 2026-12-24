@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0 (2026-12-24)
+
+### Added
+
+- **account:** keep the profile picture in step with Google and GitHub (4408b1d)
+
 ## 1.8.4 (2026-12-24)
 
 ### Fixed
