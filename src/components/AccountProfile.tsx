@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { useApp } from '../i18n';
 import { useAuth } from '../lib/auth';
@@ -16,7 +17,16 @@ interface Profiles {
 
 const iso = (seconds: number): string => (seconds ? new Date(seconds * 1000).toISOString() : '');
 
-function Facts({ rows }: { rows: { label: string; value: string | number | null | undefined }[] }) {
+function Website({ value }: { value: string }) {
+  const href = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  return (
+    <a className="site-link" href={href} target="_blank" rel="noopener noreferrer" dir="ltr">
+      {value}
+    </a>
+  );
+}
+
+function Facts({ rows }: { rows: { label: string; value: ReactNode }[] }) {
   const shown = rows.filter((row) => row.value !== '' && row.value !== null && row.value !== undefined);
   if (shown.length === 0) return null;
   return (
@@ -120,7 +130,7 @@ export function AccountProfile() {
       {github ? (
         <section className="acct-card">
           <h3 className="acct-section">
-            <GithubMark /> {p.github}
+            <GithubMark size={26} /> {p.github}
           </h3>
           <div className="acct-title">
             <a className="link" href={String(github.data.url || '#')} target="_blank" rel="noopener noreferrer" dir="ltr">
@@ -132,7 +142,7 @@ export function AccountProfile() {
             rows={[
               { label: p.company, value: github.data.company },
               { label: p.location, value: github.data.location },
-              { label: p.website, value: github.data.blog },
+              { label: p.website, value: github.data.blog ? <Website value={String(github.data.blog)} /> : null },
               { label: p.twitter, value: github.data.twitter ? `@${github.data.twitter}` : '' },
               { label: p.followers, value: github.data.followers },
               { label: p.following, value: github.data.following },

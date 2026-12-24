@@ -55,10 +55,10 @@ export function Icon({ name, size = 20 }: Props) {
   );
 }
 
-const APP_ICON = '/icon-mark.png?v=1';
+const APP_ICON = '/icon-mark.png?v=2';
 
 export function Mark({ size = 32 }: { size?: number }) {
-  return <img className="app-mark" src={APP_ICON} width={size} height={size} alt="" />;
+  return <img src={APP_ICON} width={size} height={size} alt="" />;
 }
 
 export function GithubMark({ size = 18 }: { size?: number }) {
@@ -97,5 +97,5 @@ export function GoogleWord() {
 }
 
 export function VersionLogo({ size = 68 }: { size?: number }) {
-  return <img className="vlogo app-mark" src={APP_ICON} width={size} height={size} alt="" />;
+  return <img className="vlogo" src={APP_ICON} width={size} height={size} alt="" />;
 }
