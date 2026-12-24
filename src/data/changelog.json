@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.8.3",
+    "date": "2026-12-24",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "ui",
+        "text": "new app icon",
+        "ar": "تغيير أيقونة التطبيق",
+        "hash": "8bf51ec",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.8.2",
     "date": "2026-12-21",
     "entries": [

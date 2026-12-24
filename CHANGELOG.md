@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.3 (2026-12-24)
+
+### Fixed
+
+- **ui:** new app icon (8bf51ec)
+
 ## 1.8.2 (2026-12-21)
 
 ### Fixed
