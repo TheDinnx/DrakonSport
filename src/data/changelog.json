@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.9.2",
+    "date": "2026-12-24",
+    "entries": [
+      {
+        "type": "fix",
+        "scope": "ui",
+        "text": "transparent icon background and a blue website link",
+        "ar": "الأيقونة بدون خلفية ورابط الموقع أزرق",
+        "hash": "05ce819",
+        "breaking": false
+      }
+    ]
+  },
+  {
     "version": "1.9.1",
     "date": "2026-12-24",
     "entries": [

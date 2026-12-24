@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.2 (2026-12-24)
+
+### Fixed
+
+- **ui:** transparent icon background and a blue website link (05ce819)
+
 ## 1.9.1 (2026-12-24)
 
 ### Fixed
