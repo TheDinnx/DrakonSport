@@ -130,7 +130,7 @@ export function AccountProfile() {
       {github ? (
         <section className="acct-card">
           <h3 className="acct-section">
-            <GithubMark size={26} /> {p.github}
+            <GithubMark size={26} /> <span className="gh-name">{p.github}</span>
           </h3>
           <div className="acct-title">
             <a className="link" href={String(github.data.url || '#')} target="_blank" rel="noopener noreferrer" dir="ltr">

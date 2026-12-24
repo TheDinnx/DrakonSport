@@ -404,3 +404,8 @@
   text-decoration: underline;
   overflow-wrap: anywhere;
 }
+
+.gh-name {
+  color: var(--text);
+  font-size: 19px;
+}

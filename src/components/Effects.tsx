@@ -151,6 +151,12 @@ export function Effects() {
 
     const fit = (nextW: number, nextH: number) => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (w && h) {
+        for (const p of items) {
+          p.x *= nextW / w;
+          p.y *= nextH / h;
+        }
+      }
       w = nextW;
       h = nextH;
       canvas.width = Math.floor(w * dpr);
@@ -167,7 +173,7 @@ export function Effects() {
       pending = window.setTimeout(() => {
         const nextW = window.innerWidth;
         const nextH = window.innerHeight;
-        if (w && Math.abs(nextW - w) < 24 && Math.abs(nextH - h) < 220) return;
+        if (nextW === w && nextH === h && dpr === Math.min(window.devicePixelRatio || 1, 2)) return;
         fit(nextW, nextH);
       }, 200);
     };
